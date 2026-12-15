@@ -1,0 +1,21 @@
+name: icon-creation
+version: 1.3.0
+updated: 2026-12-15
+summary: Soft, consistent SVG icon families in six weights, buildable from a name alone.
+entrypoint: SKILL.md
+inputs:
+  - name only
+  - text description
+  - reference image or sketch
+  - existing SVG
+outputs:
+  format: svg
+  grid: "0 0 256 256"
+  color: currentColor
+  styles: [thin, light, regular, bold, fill, duotone]
+  naming: "{name}.svg for regular, {name}-{style}.svg for the rest"
+requirements:
+  python: ">=3.8"
+  build: "standard library only"
+  knockout: "optional: shapely, svgelements (only to recompute fills)"
+tags: [icons, svg, design-system]
