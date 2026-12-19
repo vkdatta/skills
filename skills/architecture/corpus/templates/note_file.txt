@@ -1,0 +1,14 @@
+1. WHAT
+One line: the decision, taste, preference or constraint.
+
+1. CONTEXT
+What led to it: the request, the problem, the options that were on the table.
+
+1. DECISION
+What was chosen. What was rejected.
+
+1. WHY
+The reason, in the user's own priorities where known.
+
+1. EFFECT
+What future work must do or avoid because of this. Where in the project it applies.

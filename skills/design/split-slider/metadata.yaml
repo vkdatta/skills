@@ -1,0 +1,14 @@
+name: split-slider
+display_name: Split Slider
+version: 1.0.0
+category: design
+summary: Exact Delluna badge-maker slider (split track, bar handle) as a zero-dependency drop-in for any site.
+description: Add the Delluna-style split-track slider with a bar handle to any website or web app. Use when the user wants "the same sliders", this slider look, a custom range input with a label and live value, or to port the badge-maker sliders into another site (plain HTML, React, Vue, Svelte). Drop-in vanilla JS and CSS, no dependencies.
+entrypoint: SKILL.md
+tags: [ui, slider, css, vanilla-js, range-input, design-system]
+source: delluna shared/controls.{js,css} (slider)
+license: MIT
+files:
+  templates: [split-slider.css, split-slider.js, demo.html]
+  scripts: [install.sh]
+runtime: none (vanilla JS + CSS)

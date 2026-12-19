@@ -1,0 +1,43 @@
+name: recursive-navigation-workspace
+display_name: Recursive Navigation Workspace
+version: 1.0.1
+category: design
+summary: Recursive, user-configurable navigation with route maps and custom menus.
+description: Build and maintain a recursive, user-configurable navigation workspace with invisible edge openers, consistent animated bars, arbitrary-depth drill-down, numbered route maps, expanded hierarchical editing, and composable custom menus. Treat the template HTML as the canonical interaction reference and prevent architectural drift. Use whenever the user asks for or changes a sidebar, toolbar, bottom bar, menu, drill-down or breadcrumb navigation, or a user-configurable menu, even if they never say "recursive".
+entrypoint: SKILL.md
+tags: [navigation, sidebar, drill-down, ui, design-system]
+compatibility:
+  type: cross_platform_instruction_skill
+  targets: [any agent host]
+activation:
+  automatic: true
+  persistent_within_task: true
+scope:
+  include:
+    - navigation
+    - sidebar
+    - toolbar
+    - menu
+    - drill_down
+    - recursive_hierarchy
+    - expanded_navigation
+    - custom_menu
+    - responsive_ui
+    - interaction_design
+    - navigation_refactor
+    - navigation_feature
+priority:
+  visual_behavior: template_html
+  interaction_behavior: skill_rules
+  source_truth: implementation
+  runtime_truth: observed_runtime
+architecture:
+  hierarchy: recursive
+  depth_limit: none
+  item_model: unified
+  route_map: numbered_scrollable
+  custom_menus: composable
+  icon_system: lucide/override by user
+  edge_openers: invisible
+  duplicate_controls: forbidden
+  department_section_split: forbidden

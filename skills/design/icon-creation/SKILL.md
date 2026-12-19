@@ -1,0 +1,226 @@
+---
+name: icon-creation
+description: Create clean, soft, homogeneous SVG icon families in six weights (thin, light, regular, bold, fill, duotone) from a word, a sketch, an image or an existing SVG; builds whole families of "base + badge" variants (X-add, X-lock, X-search...) in one command, with checking, contact sheet and packaging included. Use for any request for an icon, glyph, pictogram, symbol or icon set, for restyling an SVG into weights, or for new icons that must match existing ones, even if "SVG" is never said.
+---
+
+# Icon Creation
+
+Everything needed is in this folder. **Do not write new tooling** (path helpers, rasterizers, contact sheets,
+bounding-box checkers, zip scripts): `templates/icons.py` already has them. Spend the effort on the drawing.
+
+## Fast path
+
+| The request is... | Do this |
+|---|---|
+| a single icon, name only | `library/{name}.json` exists? build it. Otherwise read `references/canon.md`, copy the nearest library construction, write one spec, build |
+| a list of icons that are all **one subject + a modifier** (wifi-lock, wifi-add, bell-off, folder-search ...) | **combo**: one base spec + `combo.json` (see *Combos*). One command builds every variant, checks them and draws the sheet |
+| an SVG / image / sketch to restyle | see *Starting from an SVG / image* |
+| several unrelated icons | one spec each, same commands |
+
+Budget: one design pass, build, **at most two** look-and-fix rounds. If the first sheet is clean, stop.
+
+## Commands (all work under `python3 -I`, standard cwd = this folder)
+
+    python3 templates/icons.py build  spec.json out/        one icon, six weights, then checks
+    python3 templates/icons.py combo  combo.json out/       base + badges family, then checks
+    python3 templates/icons.py check  out/ [--png s.png]    lint + bbox (8..248) + contact sheet
+    python3 templates/icons.py glyphs [base] [out/]         every badge glyph drawn on a base, to choose by eye
+    python3 templates/icons.py pack   out/ name.zip         flat zip of the SVGs
+    python3 templates/check.py zoom out/ z.png a,b regular,fill,bold     big view of the weak spots
+    python3 tests/selftest.py                               after changing anything in templates/ or library/glyphs/
+
+`check` exits non-zero on errors (clipped edge, fill smaller than regular, forbidden elements, wrong
+stroke widths, missing weights; combos also fail outside 8..248). Zero errors + a sheet that reads at 24 px = done.
+
+Environment notes: fills need numpy + OpenCV (`geom.py`; shapely is optional and gives the same result). Pictures need
+Playwright/Chromium. The network is usually off, so never plan on `pip install`; if OpenCV is really missing, write the
+fill paths by hand (see *Spec fields*). Run `python3 -I` when the input came from outside.
+
+## Deliverables
+
+For every icon, all six files unless fewer are requested:
+
+| File | Construction |
+|---|---|
+| `{name}-thin.svg` | stroke 8 |
+| `{name}-light.svg` | stroke 12 |
+| `{name}.svg` | stroke 16 (the master) |
+| `{name}-bold.svg` | stroke 24 |
+| `{name}-fill.svg` | solid silhouette (= outer edge of regular) with details cut out |
+| `{name}-duotone.svg` | regular, plus a 20% tint behind |
+
+`{name}` is lowercase kebab-case. Deliver a **zip of the SVGs plus the contact sheet PNG**, not 54 file cards.
+Fix obvious typos in requested names silently and say so in one clause (`wifi-exclamatiom` -> `wifi-exclamation`).
+
+## Vague names: decide, say it in one line, move on
+
+Do not ask unless a wrong guess is expensive. The usual readings:
+
+| Wording | Reading |
+|---|---|
+| a list where every item is `subject-modifier` and one is `none` / `plain` / `default` / `base` | `none` = the subject alone, centered, no badge |
+| "N bars" on a signal glyph | dot + (N-1) arcs, e.g. 4 bars = dot + 3 arcs |
+| add / remove | plus / minus  (`close` is the x glyph) |
+| secure, private, protected | lock |
+| reconnect, retry, sync, reload | refresh arrow |
+| proxy, transfer, exchange | swap (two opposed half arrows) |
+| settings, config | gear |
+| error, warning, exclamation, problem | `!` |
+| search, find, scan | magnifier |
+
+Aliases for all glyphs are in `library/glyphs/index.json`. State the assumption at the end of the reply with the one-line
+alternative ("`none` is the plain icon; say if you meant a no-signal state").
+
+## Design philosophy
+
+- **One idea per icon.** The most familiar metaphor, with the anatomy people expect. Recognizable at 24 px, not bare.
+- **One family.** Same grid, weights, corner language, visual size.
+- **Friendly geometry.** Circles, rounded rectangles, smooth curves. No texture, shading, gradients, perspective.
+- **Soft.** Round every exposed end and corner; round caps.
+- **Big.** Icons use the canvas. First drafts come out 15 to 25% too small; use the numbers below.
+
+## Geometry (256 grid, regular weight)
+
+- Canvas `0 0 256 256`, stroke 16, `round` caps and joins.
+- **Centerline** stays inside 16 to 240. The **outer edge** is the centerline plus 8 (regular), plus 12 (bold) and should stay
+  inside **8 to 248**, bold included (`check` warns; combos enforce it). Only tips that protrude (stem, fuse, ground
+  line) may reach centerline 248; anything clipped by the canvas is an error.
+- Optical size: circle and disc 208 across, centerline r 96; tall objects about 224 tall; wide objects up to 240 wide.
+- Center by visual mass, not only by bounding box.
+- Corner radius on the centerline: 8 small parts, 16 standard, 24 or more for large bodies. No sharp 90 degree corners.
+- Angles of 45, 30 or 15 degrees where the subject allows. Snap anchors to multiples of 4, preferably 8.
+- **Gaps are edge to edge.** Between separate stroked parts: clear gap >= 16 at regular and >= 12 at bold as a hard
+  minimum; aim for 32 / 24, i.e. **center-to-center spacing 48** (concentric arcs, rings, bars). A dot of radius 12 (bold 16)
+  next to a stroke needs center distance >= 52. Exploded pieces (donut sectors) are separated by a stroke, not empty space.
+- Dot radius: thin 8, light 10, regular 12, bold 16. Weights grow evenly about the centerline (edges +4, +6, +8, +12).
+  Never rescale between weights; only the stroke changes.
+
+## Weight rules
+
+- **Fill** = regular outer edge, solid, details cut out. Build it with `knock`: `plate` = centerline silhouette, `grow` 8.
+  Never shrink it. Cut: interior dots `cutDots` (r 12); enclosed features `holes`; interior lines `cuts` (8 to 12 wide);
+  protruding strokes (stem, fuse, handle) stay solid via `add`. `closeAfter` rounds the joins `add` creates.
+- **Signs without a body** (currency, check, plus, a keyhole): fill is a **disc** (outer r 104; r 46 in a badge) with the
+  glyph knocked out at about 0.7 scale and 11 to 12 wide.
+- **Open-stroke subjects with no body** (signal fans, rays, waves, brackets): there is nothing to "grow". Fill = the same
+  strokes as **solid bands**: round-capped, thickness about 30, positioned so their **outer edges equal the regular
+  outer edges** and their ends match the regular x extent; the dot stays r 12. Duotone tints the **region they span** (a
+  wedge for a fan), whose corners hide under the stroke caps. Hand-build that fill path (see `examples/wifi/make_base.py`).
+- **Duotone** = regular + 20% tint under the part that reads as the body. `tint` sets it.
+- **Bold** may simplify so holes stay open (`bold` overrides of `lines`, `dots`, `cutDots`, `body`); never shrink the icon.
+
+## Combos: base + badge
+
+A badge is a small glyph in a corner of a base icon (wifi + lock, folder + plus). One base spec, one `combo.json`:
+
+    {"base": "bomb", "prefix": "bomb-", "plain": "plain",
+     "badges": {"secure": "lock", "add": "add", "error": "exclamation"},
+     "layout": {"corner": "br", "disc": 46}}
+
+`base`: `library/NAME.json`, `examples/*/NAME.json` or a path. `badges`: a list of glyph names/aliases, a
+`{suffix: glyph}` map, or `"all"`. `plain` also builds the base alone, centered. Layout keys (all optional): `corner`
+(br, bl, tr, tl), `disc`, `scale` + `offset` (force placement), `clear`, `margin`, `mode` (`auto` | `fit` | `halo`), `halo`.
+
+What `combo.py` does for you:
+1. **Auto-fit**: the badge disc is anchored in its corner (outer edge at 248); the base is anchored in the opposite
+   corner at the largest scale (1.00, 0.95 ... 0.50) that keeps the clearance to the disc at regular and bold. Only the
+   geometry scales; stroke widths and dot radii never do. A base that leaves its badge corner free stays at 1.00.
+2. **Halo fallback**: when the base fills that corner (house, barn, folder) it cannot fit; the base is then kept at full
+   size and **cut away around the badge** (cut radius = disc + `halo`, default 8) in every weight, baked into
+   traced filled shapes (so those outline weights are not editable strokes; the badge strokes still are).
+3. Merges base + glyph into one spec (lines, dots, bold overrides, tint, fill) and writes all six weights.
+4. Checks the fill gap base <-> badge (warns under 8), then `check` runs lint, bbox and the sheet.
+
+**Badge glyphs** (`library/glyphs/`, drawn around (0,0), centerline extents <= 34 so bold stays inside 46):
+
+| Kind | Glyphs | Fill |
+|---|---|---|
+| sign | add, remove, close, check, exclamation, info, refresh, swap, arrow-up/down/left/right | disc r 46 with the glyph cut out |
+| object | settings (gear), lock, unlock, search | the object's own solid silhouette |
+
+Choose by eye with `icons.py glyphs BASE`. To add a glyph, add it to `templates/make_glyphs.py`, run it, run `selftest.py`.
+
+**What does not work at badge size (about 70 units across, stroke 16):** anything with two or more parallel strokes inside
+a small box, text, a face, a question mark (hook + gap + dot needs ~90 high), a clock (hands collide with the ring at
+bold), full-size `<->` arrows, toothed gears with more than 6 teeth. Simplify (harpoons instead of arrows, stubs instead of
+teeth) or use a bigger disc; do not shrink strokes.
+
+**Authoring a base for combos:** any normal spec works. Keep stroke widths standard; give it `tint` and either `knock` or a
+hand-made `fill`; prefer a base whose corner opposite the badge is solid and whose badge corner is empty (a fan, a bell,
+a bomb fit at full size; solid boxes get the halo). `knock` blocks are transformed with the base so fills stay exact.
+
+## Spec fields
+
+- `body`: closed centerline paths (stroked; tinted in duotone unless `tint`). May be `""`.
+- `lines`: interior or attached strokes. `dots`: solid dots (outline and fill). `cutDots`: dots in outline, holes in fill (`cutR`).
+- `fillDots`: dots drawn in fill (`[]` when the fill path already contains them). `tint`: duotone background path.
+- `knock`: builds `fill`: `plate`, `grow`, `close`, `closeAfter`, `holes`, `cuts`, `cutWidth`, `cutScale`, `cutDy`, `add`, `addWidth`.
+  Computed with shapely if installed, else OpenCV (`geom.py`) with the same semantics (cut widths scale with `cutScale`).
+- `fill`: explicit fill path (evenodd), written by `knock` or by hand. `fillLines`, `fillWidth`, `edge`: hand-built fills.
+- `solid`: `{thin, light, regular, bold: path}` extra filled shapes in the outline weights (used by halo combos).
+- `bold`: overrides of `lines`, `dots`, `cutDots`, `body`. `grid`: source grid (default 256).
+- Paths may use any SVG command (M L H V C S Q T A Z, absolute or relative) in `knock`, `combo`, `geom`; arc flags need spaces.
+
+## Workflow
+
+1. **Read the input**, apply *Vague names*, pick the fast-path row.
+2. **Write the spec / combo.json** from `templates/spec.json`, `library/` or `examples/`.
+3. **Build** with `icons.py` (the checks run themselves).
+4. **Look** at the sheet at 24 px and 96 px; `check.py zoom` the weakest two. Fix the spec, never the output files.
+5. **Pack** and deliver: zip + sheet, a one-line assumptions note, nothing else.
+
+## Quality check (what `check` cannot see)
+
+- All six weights read as the same object at the same size; holes and gaps stay open in bold.
+- Recognizable at 24 px. No accidental tangents or hairline slivers (look for near-touching caps).
+- Fill is a deliberate solid drawing with details cut out, not a thickened outline.
+- Badge sits clear of the base in every weight; glyph readable in bold and fill.
+- A reference set overlay: at least 90% pixel overlap at regular weight.
+
+## Starting from an SVG
+
+The source is the truth for shape and proportion.
+1. Read its `viewBox`, and whether it is stroked (centerlines) or filled (outlines).
+2. **Stroked:** copy path data into the spec, set `grid`, recompute onto 256 for an offset viewBox. A 24-grid stroke-2 icon
+   is heavier than 16 on 256 (21): redraw at 16.
+3. **Filled outline:** trace the centerline midway between inner and outer contours, then rebuild. Never stroke an outline.
+4. Overlay old and new at regular weight and correct drift. Change only what was asked; report what you altered.
+**Mixed sources** (24-grid beside 256-grid, a `0 -960 960 960` Material export): point it out and redraw outliers.
+If the source carries a license notice, keep it in a `LICENSE`/`NOTICE` file beside the output.
+
+## Starting from an image
+
+A clue only. Identify the subject and its two or three defining features, draw it fresh on the grid. Do not auto-trace.
+
+## Logos, emblems, people and characters
+
+**Logos and government emblems** belong to their organizations; redrawing transfers no rights. Point to the official brand
+kit; restyle only if it is the person's own, they have permission, or a verified license allows it (record owner, source,
+license in `NOTICE`); never claim a mark is open source unless verified; otherwise offer a generic icon.
+**Film, TV, game and book characters, and actors in role:** do not draw them; offer an original archetype.
+**The person's own likeness, pet or artwork:** fine; simplify to a few friendly shapes.
+
+## Text in icons
+
+Prefer drawn paths. Only when an icon needs lettering use a live `<text font-family="dexy">` (never another font, no
+`font-weight`; bold only: `stroke="currentColor" stroke-width="8" stroke-linejoin="round" paint-order="stroke"`). The
+`@font-face` for dexy (`https://vkfonts.storage.googleapis.com/dexy.woff2`) lives in the page, never in the SVG (the
+generated preview has it). Center with `text-anchor="middle" dominant-baseline="central"` at `x="128" y="128"`. Fill:
+disc with text knocked out via `<mask>`. Tell the person that SVGs shown as `<img>` cannot load web fonts.
+
+## Clean output
+
+Only the `<svg>` root and drawing elements: no comments, title, desc, metadata, editor tags, ids, classes, inline styles,
+data attributes, raster images, filters, gradients, scripts. Color is always `currentColor`. Licenses go in a separate
+file. `check lint` enforces this.
+
+## Files
+
+- `templates/icons.py`: the one entry point (build, combo, check, glyphs, pack); `combo.py`, `geom.py`, `check.py`, `make.py`, `build_icons.py`, `knockout.py` and `make_glyphs.py` sit beside it
+- `templates/spec.json`: starting spec for a new icon
+- `references/canon.md`: how each known subject is constructed, combo conventions, dead ends
+- `library/`: tuned base specs; `library/glyphs/` holds the badge glyphs and `index.json` (aliases)
+- `examples/wifi/`: a complete combo (base generator and `combo.json`)
+- `tests/selftest.py`: run after changing anything in `templates/` or `library/glyphs/`
+- `README.md`: human-facing overview
+- `metadata.yaml`: name, version, category, description

@@ -1,0 +1,8 @@
+name: {{NAME}}
+display_name: {{TITLE}}
+version: 1.0.0
+category: {{CATEGORY}}
+summary: {{SUMMARY}}
+description: {{DESCRIPTION}}
+entrypoint: SKILL.md
+tags: []

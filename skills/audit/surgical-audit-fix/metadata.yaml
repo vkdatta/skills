@@ -1,0 +1,13 @@
+name: surgical-audit-fix
+display_name: Surgical Audit & Fix
+version: 1.0.0
+category: audit
+summary: Cost-aware bug fixing and audit for any codebase, large repos included.
+description: Cost-aware bug finding, fixing, refactoring and independent verification for any codebase, including very large ones (1k-10k+ files), plus an architecture navigation map (canvas_xd.md) and a web UI/UX audit path. Use whenever the user reports a bug, asks to fix, patch, debug, trace, refactor, audit or review code, names specific files or symptoms, or asks about UI/UX, responsiveness, accessibility, spacing, touch targets or frontend defects - even if they never say "audit". Reads the minimum files needed (named files plus bounded upstream/downstream dependencies), never crawls the whole repo, and edits surgically. Not for pure file operations (copy, zip, move, rename, list).
+entrypoint: SKILL.md
+tags: [bugs, audit, large-repos, token-budget, canvas-map, web-ui]
+scripts: [scripts/symbols.py, scripts/closure.py, scripts/scan_repo.py, scripts/map_check.py]
+references: [web-ui, rendering, deep-checks, map-format, report-template]
+requirements:
+  python: ">=3.8"
+  build: "standard library only"

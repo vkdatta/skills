@@ -38,6 +38,32 @@ Skills can encode things like:
 
 Because skills are ordinary files, they can be inspected, version-controlled, modified, shared, or moved between AI tools.
 
+## Available skills
+
+| Category | Skill | What it does |
+|---|---|---|
+| architecture | `corpus` | Searchable project memory of fixed issues, decisions and tastes, wired into `AGENTS.md` |
+| architecture | `free-tier-cloudflare-workflow-architecture` | Design and audit of Cloudflare Free-plan Workers, Workflows and R2 pipelines |
+| architecture | `skill-maker` | Create new skills that match the house style, scaffolded and validated by script |
+| audit | `bug-audit-and-fix` | Two-auditor bug tracing, fixing and independent verification |
+| audit | `surgical-audit-fix` | Cost-aware bug fixing and audit, large repos included |
+| audit | `webapps-ui-ux-functionality-audit` | Exhaustive UI, UX and functionality audit of web apps |
+| audit | `canvas` | Compact architecture mindmap used to navigate and update a project |
+| design | `icon-creation` | Soft, consistent SVG icon families in six weights |
+| design | `recursive-navigation-workspace` | Recursive, user-configurable navigation with route maps and custom menus |
+| design | `split-slider` | Split-track slider with a bar handle, dependency-free |
+| design | `status-notch` | Floating status notch that replaces toasts and alerts |
+
+Skills are grouped in category folders inside the package, but they install flat into `./skills/<skill>/`.
+
+## Write your own skill
+
+Add the `skill-maker` skill and ask your agent to make a skill. It scaffolds the folder, follows the house style used by every skill here, and checks the result:
+
+```bash
+python3 skills/skill-maker/scripts/validate_skill.py
+```
+
 ## CLI
 
 ### Discover
@@ -95,7 +121,7 @@ The skill becomes part of the current project rather than being hidden inside th
 
 That means you can:
 
-- Read exactly what the AI is being instructed to do
+- Read exactly what the agent is being instructed to do
 - Commit skills alongside your code
 - Review skill changes through Git
 - Customize skills for your project

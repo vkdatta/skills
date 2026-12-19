@@ -1,0 +1,15 @@
+1. ISSUE IN BRIEF
+What the user saw or asked for, in plain words. Who or what was affected, and when.
+
+1. HOW DID YOU DEBUG
+What was read, run and measured. Say what was NOT verified (for example: "not reproduced on a real device").
+
+1. CAUSE
+The root cause, not the symptom.
+
+1. FIX
+Files and functions changed, and what each change does.
+Lesson: one sentence a future agent should remember.
+
+2. ISSUE IN BRIEF
+(Second entry from the same session, if any. Same four sections, numbered 2.)

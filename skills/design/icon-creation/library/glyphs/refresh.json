@@ -1,0 +1,10 @@
+{
+ "name": "refresh",
+ "kind": "sign",
+ "lines": "M23.49 -8.55A25 25 0 1 1 0 -25M-8.84 -33.84L0 -25L-8.84 -16.16",
+ "fill": {
+  "cutScale": 0.8,
+  "cutWidth": 11
+ },
+ "dots": []
+}

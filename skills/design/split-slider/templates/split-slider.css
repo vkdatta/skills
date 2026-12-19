@@ -1,0 +1,22 @@
+/* split-slider.css — split-track slider with a bar handle (from Delluna's badge maker).
+   Zero dependencies. Theme it by setting --ink / --line / --muted on :root (or any parent),
+   or override the --ss-* variables directly. */
+.ss-field{
+  --ss-ink:var(--ink,#17181a);
+  --ss-line:var(--line,#e1e3e7);
+  --ss-muted:var(--muted,#777c84);
+  --ss-focus:#a7abb1;
+  --ss-h:40px;          /* hit area height */
+  --ss-gap:6px;         /* how far the bars are inset top and bottom */
+  --ss-bar:4px;         /* handle width */
+}
+.ss-lab{display:flex;justify-content:space-between;gap:10px;color:var(--ss-muted);font-size:11px;margin-bottom:2px}
+.ss-lab output{color:var(--ss-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ss-slider{position:relative;height:var(--ss-h);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;outline:0}
+.ss-slider i{position:absolute;top:var(--ss-gap);bottom:var(--ss-gap);border-radius:4px}
+.ss-slider .a{left:0;width:max(0px,calc(var(--p) - 6px));background:var(--ss-ink);border-radius:12px 4px 4px 12px}
+.ss-slider .b{right:0;width:max(0px,calc(100% - var(--p) - 6px));background:var(--ss-line);border-radius:4px 12px 12px 4px}
+.ss-slider .t{top:0;bottom:0;width:var(--ss-bar);left:calc(var(--p) - var(--ss-bar) / 2);background:var(--ss-ink);border-radius:2px}
+.ss-slider:focus-visible .t{box-shadow:0 0 0 3px var(--ss-focus)}
+.ss-slider[aria-disabled="true"]{opacity:.45;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.ss-slider .t{transition:box-shadow .15s}}

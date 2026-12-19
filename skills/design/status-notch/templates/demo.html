@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="status-notch-app" content="demo">
+<title>status-notch demo</title>
+<link rel="stylesheet" href="notch.css">
+<link rel="stylesheet" href="theme.css">
+<body style="font-family:system-ui;background:#f4f5f7;padding:120px 20px">
+<button id="msg">Message</button> <button id="job">Job with progress</button> <button id="fail">Failing job</button>
+<script src="notch.js"></script>
+<script>
+  msg.onclick = () => toast("Saved", "success");
+  job.onclick = () => runTask("uploading files", async id => {
+    for (let i = 1; i <= 20; i++) { Activity.update(id, null, i, 20); await new Promise(r => setTimeout(r, 200)); }
+  });
+  fail.onclick = () => runTask("syncing", async () => { await new Promise(r => setTimeout(r, 800)); throw new Error("server said no"); }).catch(e => toast(e.message, "error"));
+</script>
+</body>

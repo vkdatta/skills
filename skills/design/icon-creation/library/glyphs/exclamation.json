@@ -1,0 +1,31 @@
+{
+ "name": "exclamation",
+ "kind": "sign",
+ "lines": "M0 -34V-6",
+ "dots": [
+  [
+   0,
+   30
+  ]
+ ],
+ "bold": {
+  "lines": "M0 -34V-14",
+  "dots": [
+   [
+    0,
+    30
+   ]
+  ]
+ },
+ "fill": {
+  "cutScale": 0.7,
+  "cutWidth": 12,
+  "cutDots": [
+   [
+    0,
+    21,
+    9
+   ]
+  ]
+ }
+}

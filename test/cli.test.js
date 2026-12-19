@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const cli = new URL('../bin/vkd-skills.js', import.meta.url);
 const cliPath = cli.pathname;
@@ -45,4 +46,44 @@ test('non-TTY add supports 0 as back without creating project skills', () => {
   assert.doesNotMatch(out, /readline was closed|Error:/);
   assert.equal(fs.existsSync(path.join(cwd, 'skills')), false);
   fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test('list shows every skill, not the category folders', () => {
+  const out = run(['list']);
+  for (const name of ['canvas', 'corpus', 'icon-creation', 'skill-maker', 'status-notch', 'surgical-audit-fix']) {
+    assert.match(out, new RegExp(`^  ${name}\\b`, 'm'));
+  }
+  for (const category of ['architecture', 'audit', 'design']) {
+    assert.doesNotMatch(out, new RegExp(`^  ${category}$`, 'm'));
+  }
+});
+
+test('info reports the category of a nested skill', () => {
+  const out = run(['info', 'canvas']);
+  assert.match(out, /Category: audit/);
+  assert.match(out, /Summary: /);
+});
+
+test('add installs a nested skill flat into ./skills/<skill>/', () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'vkd-skills-'));
+  run(['add', 'canvas', 'free-tier-cloudflare-workflow-architecture'], { cwd });
+  assert.ok(fs.existsSync(path.join(cwd, 'skills', 'canvas', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(cwd, 'skills', 'free-tier-cloudflare-workflow-architecture', 'templates')));
+  assert.equal(fs.existsSync(path.join(cwd, 'skills', 'audit')), false);
+  fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test('export writes the skill folder', () => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'vkd-skills-'));
+  run(['export', 'status-notch'], { cwd });
+  assert.ok(fs.existsSync(path.join(cwd, 'status-notch.skill', 'SKILL.md')));
+  fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test('every skill passes the skill-maker validator (needs python3)', t => {
+  const script = new URL('../skills/architecture/skill-maker/scripts/validate_skill.py', import.meta.url).pathname;
+  const py = spawnSync('python3', [script], { encoding: 'utf8' });
+  if (py.error) { t.skip('python3 not available'); return; }
+  assert.equal(py.status, 0, py.stdout + py.stderr);
+  assert.match(py.stdout, / 0 errors,/);
 });

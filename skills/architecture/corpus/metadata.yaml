@@ -1,0 +1,29 @@
+name: corpus
+display_name: Corpus
+version: 1.1.1
+category: architecture
+summary: Searchable project memory of fixed issues, decisions and tastes, wired into AGENTS.md.
+description: Set up a "corpus" in a project (a searchable memory of fixed issues, decisions, user tastes and constraints) kept as fixed_issues_index.jsonl plus one dated write-up per work session, and wired into the project's AGENTS.md so every future agent reads it before working and writes to it after. Use whenever the user asks to add, include, create or install a corpus, a fixed-issues log, a bug/decision log, project memory or project notes for agents, or refers to this skill by name, even if they do not say "corpus" exactly.
+entrypoint: SKILL.md
+tags: [corpus, project-memory, agents-md, decision-log]
+created: 2026-12-16
+default_folder_name: corpus
+index_file: fixed_issues_index.jsonl
+reference_folder: fixed_issues_ref
+agents_file: AGENTS.md
+agents_section_markers:
+  begin: "<!-- corpus:begin -->"
+  end: "<!-- corpus:end -->"
+placeholders:
+  CORPUS_DIR: folder name chosen for the corpus (default "corpus")
+  ID_PREFIX: 2-4 uppercase letters derived from the project name (e.g. BB)
+files:
+  - SKILL.md
+  - README.md
+  - metadata.yaml
+  - templates/AGENTS_section.md
+  - templates/issue_file.txt
+  - templates/note_file.txt
+  - templates/index_line.jsonl
+  - templates/vocabulary.md
+  - scripts/validate_corpus.py

@@ -1,0 +1,8 @@
+name: bug-audit-and-fix
+display_name: Bug Audit and Fix
+version: 2.0.2
+category: audit
+summary: Two-auditor bug tracing, fixing and independent verification for any codebase.
+description: Find, trace, fix and independently verify bugs in any codebase with a two-auditor workflow (junior fixer, senior verifier from scratch) and evidence-first tooling. Use whenever the user reports a bug, a regression or unexpected behavior, or asks to fix, debug, trace, refactor, revamp or review code or to independently verify a patch, even if they never say "audit". For very large repos, or when tokens and time are tight, prefer `surgical-audit-fix`.
+entrypoint: SKILL.md
+tags: [bugs, debugging, audit, verification, refactor]

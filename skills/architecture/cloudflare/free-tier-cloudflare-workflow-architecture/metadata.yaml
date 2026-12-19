@@ -1,0 +1,18 @@
+name: free-tier-cloudflare-workflow-architecture
+display_name: Free-Tier Cloudflare Workflow Architect
+version: 1.0.1
+category: architecture
+summary: Constraint-driven design and audit of Cloudflare Free-plan Workers, Workflows and R2 pipelines.
+description: Design, audit and harden Cloudflare Workers + Workflows + R2 pipelines so a Free-plan workload stays inside CPU, step, payload, subrequest, concurrency and R2 limits, using constraint accounting, dependency-aware decomposition, controlled fan-out, R2 staging and idempotency. Use whenever work involves Cloudflare Workers, Workflows, R2, D1 batching or fan-out on the Free plan, or when a job hits CPU, step-result, subrequest or step-count limits, even if the user never says "free tier".
+entrypoint: SKILL.md
+tags:
+  - cloudflare
+  - workers
+  - workflows
+  - r2
+  - free-tier
+  - fanout
+  - concurrency
+  - batching
+  - distributed-systems
+  - architecture

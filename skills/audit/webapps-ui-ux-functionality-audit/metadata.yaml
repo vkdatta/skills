@@ -1,0 +1,8 @@
+name: webapps-ui-ux-functionality-audit
+display_name: Web Apps UI/UX & Functionality Audit
+version: 1.0.1
+category: audit
+summary: Exhaustive UI, UX and functionality audit and root-cause fixes for web apps.
+description: Run an exhaustive UI, UX and functionality audit of a web app (layout, spacing, alignment, responsive and portrait behavior, touch targets, accessibility, browser-native UI, performance, state integrity) and fix the defects surgically at the root cause. Use whenever the user asks to audit, review, polish or fix a web UI, or reports spacing, alignment, mobile, responsive, accessibility or interaction problems, even if they never say "audit".
+entrypoint: SKILL.md
+tags: [web, ui, ux, accessibility, responsive, audit]

@@ -1,0 +1,12 @@
+name: skill-maker
+display_name: Skill Maker
+version: 1.0.0
+category: architecture
+summary: Create new skills that match the house style, scaffolded and validated by script.
+description: Create a new skill, or revise an existing one, so it matches the house style of this skills collection (frontmatter, folder layout, voice, structure, metadata) and passes the bundled validator. Use whenever the user asks to make, write, add, port, convert, package or improve a skill, a SKILL.md, an agent instruction set or a reusable workflow for agents, or to check that skills are consistent, even if they never say "skill-maker".
+entrypoint: SKILL.md
+tags: [skills, authoring, scaffolding, validation, style-guide]
+scripts: [scripts/new_skill.py, scripts/validate_skill.py]
+requirements:
+  python: ">=3.8"
+  build: "standard library only"

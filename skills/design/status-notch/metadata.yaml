@@ -1,0 +1,12 @@
+name: status-notch
+display_name: Status Notch
+version: 1.0.0
+category: design
+summary: Floating status notch for websites, themed per site, replacing all toasts and notifications.
+description: Add a floating status notch (messages, running jobs with progress, debug log) to a website, themed to that site, and move all toasts, alerts, snackbars and browser notifications into it. Use whenever someone asks for a status notch, a notch like Delluna's, one place for site notifications, or to replace toasts/alerts, even if they don't name this skill.
+entrypoint: SKILL.md
+tags: [ui, notifications, toast, debug-log, design-system]
+source: Delluna shared notch (admin and studio)
+default_position: top-middle
+scripts: [scripts/install.py, scripts/audit.py]
+templates: [templates/notch.js, templates/notch.css, templates/theme.css, templates/demo.html]

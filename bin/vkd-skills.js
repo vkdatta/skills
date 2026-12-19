@@ -18,6 +18,32 @@ async function exists(p) {
   try { await fs.access(p); return true; } catch { return false; }
 }
 
+// Skills may sit directly in `base` or inside category folders (design/, audit/, ...).
+// A folder that holds SKILL.md is a skill and is not searched further.
+async function findSkills(base, found = new Map(), category = '') {
+  if (!(await exists(base))) return found;
+  const entries = await fs.readdir(base, { withFileTypes: true });
+  for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!e.isDirectory() || e.name.startsWith('.') || e.name === 'node_modules') continue;
+    const dir = path.join(base, e.name);
+    if (await exists(path.join(dir, 'SKILL.md'))) {
+      if (found.has(e.name)) throw new Error(`Duplicate skill name "${e.name}": ${found.get(e.name).dir} and ${dir}`);
+      found.set(e.name, { dir, category });
+    } else {
+      await findSkills(dir, found, category || e.name);
+    }
+  }
+  return found;
+}
+
+async function packageSkillNames() {
+  return [...(await findSkills(PACKAGE_SKILLS)).keys()].sort();
+}
+
+async function packageSkillDir(name) {
+  return (await findSkills(PACKAGE_SKILLS)).get(name)?.dir ?? null;
+}
+
 async function skillDirectories(base) {
   if (!(await exists(base))) return [];
   const entries = await fs.readdir(base, { withFileTypes: true });
@@ -31,41 +57,44 @@ async function packageVersion() {
   return (await readJson(path.join(PACKAGE_ROOT, 'package.json'))).version;
 }
 
-async function skillInfo(name, base = PACKAGE_SKILLS) {
-  const dir = path.join(base, name);
+function metaValue(text, key) {
+  const lines = text.split(/\r?\n/);
+  const idx = lines.findIndex(line => new RegExp(`^${key}:`).test(line));
+  if (idx < 0) return '';
+  const first = lines[idx].replace(new RegExp(`^${key}:\\s*`), '').trim();
+  if (first && first !== '>' && first !== '|') return first.replace(/^['"]|['"]$/g, '');
+  const continuation = [];
+  for (const line of lines.slice(idx + 1)) {
+    if (line.trim() && !/^\s+/.test(line)) break;
+    if (/^\s+\S/.test(line)) continuation.push(line.trim());
+  }
+  return continuation.join(' ').trim();
+}
+
+async function skillInfo(name) {
+  const entry = (await findSkills(PACKAGE_SKILLS)).get(name);
+  if (!entry) return null;
+  const { dir, category } = entry;
   const metadata = path.join(dir, 'metadata.yaml');
   const readme = path.join(dir, 'README.md');
-  const skill = path.join(dir, 'SKILL.md');
-  if (!(await exists(skill))) return null;
 
+  let summary = '';
   let description = '';
   if (await exists(metadata)) {
     const text = await fs.readFile(metadata, 'utf8');
-    const m = text.match(/^description:\s*(.*)$/m);
-    if (m) {
-      const first = m[1].trim();
-      if (first && first !== '>' && first !== '|') {
-        description = first.replace(/^['"]|['"]$/g, '');
-      } else {
-        const lines = text.split(/\r?\n/);
-        const idx = lines.findIndex(line => /^description:\s*[>|]?\s*$/.test(line));
-        if (idx >= 0) {
-          const continuation = [];
-          for (const line of lines.slice(idx + 1)) {
-            if (line.trim() && !/^\s+/.test(line)) break;
-            if (/^\s{2,}\S/.test(line)) continuation.push(line.trim());
-          }
-          description = continuation.join(' ').trim();
-        }
-      }
-    }
+    summary = metaValue(text, 'summary');
+    description = metaValue(text, 'description');
   }
-  if (!description && await exists(readme)) {
-    const text = await fs.readFile(readme, 'utf8');
-    const m = text.match(/^#\s+(.+)$/m);
+  if (!description) {
+    const text = await fs.readFile(path.join(dir, 'SKILL.md'), 'utf8');
+    const m = text.match(/^description:\s*(.*)$/m);
     if (m) description = m[1].trim();
   }
-  return { name, description, path: dir };
+  if (!summary && !description && await exists(readme)) {
+    const m = (await fs.readFile(readme, 'utf8')).match(/^#\s+(.+)$/m);
+    if (m) summary = m[1].trim();
+  }
+  return { name, category, summary: summary || description, description, path: dir };
 }
 
 function usage() {
@@ -73,12 +102,12 @@ function usage() {
 }
 
 async function listAvailable() {
-  const names = await skillDirectories(PACKAGE_SKILLS);
+  const names = await packageSkillNames();
   if (!names.length) { console.log('\nNo skills found in package.\n'); return; }
   console.log('\nAvailable VKD skills:\n');
   for (const n of names) {
     const i = await skillInfo(n);
-    console.log(`  ${n}${i?.description ? ` — ${i.description}` : ''}`);
+    console.log(`  ${n}${i?.summary ? ` — ${i.summary}` : ''}`);
   }
   console.log();
 }
@@ -212,7 +241,7 @@ async function interactiveSelect(title, names) {
 
 async function add(names) {
   if (!names.length) {
-    const selection = await interactiveSelect('Select skills to add', await skillDirectories(PACKAGE_SKILLS));
+    const selection = await interactiveSelect('Select skills to add', await packageSkillNames());
     if (selection.back) return false;
     names = selection.selected;
   }
@@ -221,8 +250,8 @@ async function add(names) {
   await fs.mkdir(PROJECT_SKILLS, { recursive: true });
   let changed = false;
   for (const name of names) {
-    const src = path.join(PACKAGE_SKILLS, name);
-    if (!(await exists(path.join(src, 'SKILL.md')))) { console.error(`✗ Unknown skill: ${name}`); continue; }
+    const src = await packageSkillDir(name);
+    if (!src) { console.error(`✗ Unknown skill: ${name}`); continue; }
     const dest = path.join(PROJECT_SKILLS, name);
     if (await exists(dest)) {
       console.log(`• ${name} already installed; use update to replace it.`);
@@ -264,9 +293,9 @@ async function update(names) {
   }
   let changed = false;
   for (const name of names) {
-    const src = path.join(PACKAGE_SKILLS, name);
+    const src = await packageSkillDir(name);
     const dest = path.join(base, name);
-    if (!(await exists(path.join(src, 'SKILL.md')))) { console.error(`✗ Skill is no longer in this package: ${name}`); continue; }
+    if (!src) { console.error(`✗ Skill is no longer in this package: ${name}`); continue; }
     if (!(await exists(dest))) { console.log(`• ${name} is not installed; use add ${name}.`); continue; }
     await fs.rm(dest, { recursive: true, force: true });
     await copyDir(src, dest);
@@ -281,7 +310,9 @@ async function info(name) {
   const i = await skillInfo(name);
   if (!i) { console.error(`Skill not found: ${name}`); process.exitCode = 1; return; }
   console.log(`\n${i.name}`);
-  console.log(`  Description: ${i.description || '(none)'}`);
+  if (i.category) console.log(`  Category: ${i.category}`);
+  console.log(`  Summary: ${i.summary || '(none)'}`);
+  if (i.description && i.description !== i.summary) console.log(`  Description: ${i.description}`);
   console.log(`  Source: ${path.relative(process.cwd(), i.path) || '.'}`);
   console.log(`  Definition: ${path.relative(process.cwd(), path.join(i.path, 'SKILL.md'))}`);
   console.log();
@@ -289,23 +320,23 @@ async function info(name) {
 
 async function search(term) {
   if (!term) { usage(); return; }
-  const names = await skillDirectories(PACKAGE_SKILLS);
+  const names = await packageSkillNames();
   const needle = term.toLowerCase();
   const hits = [];
   for (const n of names) {
     const i = await skillInfo(n);
-    if (n.toLowerCase().includes(needle) || (i?.description || '').toLowerCase().includes(needle)) hits.push(i);
+    if (n.toLowerCase().includes(needle) || (i?.description || i?.summary || '').toLowerCase().includes(needle) || (i?.category || '').toLowerCase().includes(needle)) hits.push(i);
   }
   if (!hits.length) { console.log(`No skills matched: ${term}`); return; }
   console.log();
-  hits.forEach(i => console.log(`${i.name}${i.description ? ` — ${i.description}` : ''}`));
+  hits.forEach(i => console.log(`${i.name}${i.summary ? ` — ${i.summary}` : ''}`));
   console.log();
 }
 
 async function exportSkill(name, zip = false) {
   if (!name) { usage(); return; }
-  const src = path.join(PACKAGE_SKILLS, name);
-  if (!(await exists(path.join(src, 'SKILL.md')))) { console.error(`Skill not found: ${name}`); process.exitCode = 1; return; }
+  const src = await packageSkillDir(name);
+  if (!src) { console.error(`Skill not found: ${name}`); process.exitCode = 1; return; }
   const out = path.resolve(`${name}.skill`);
   await fs.rm(out, { recursive: true, force: true });
   await copyDir(src, out);
@@ -329,6 +360,12 @@ async function doctor() {
     ['skills directory', await exists(PACKAGE_SKILLS), PACKAGE_SKILLS],
     ['project directory', true, path.resolve(PROJECT_SKILLS)],
   ];
+  try {
+    const found = await findSkills(PACKAGE_SKILLS);
+    checks.push(['skills found', found.size > 0, `${found.size}`]);
+  } catch (err) {
+    checks.push(['skill names are unique', false, err.message]);
+  }
   for (const [label, pass, value] of checks) { console.log(`${pass ? '✓' : '✗'} ${label}: ${value}`); ok &&= pass; }
   if (!ok) process.exitCode = 1;
 }

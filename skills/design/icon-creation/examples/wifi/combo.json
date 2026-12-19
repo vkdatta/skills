@@ -1,0 +1,7 @@
+{
+  "base": "wifi",
+  "prefix": "wifi-",
+  "plain": "none",
+  "badges": {"reconnect": "refresh", "settings": "settings", "proxy": "swap", "secure": "lock",
+             "search": "search", "add": "add", "remove": "remove", "exclamation": "exclamation"}
+}

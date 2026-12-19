@@ -1,0 +1,31 @@
+{
+ "name": "info",
+ "kind": "sign",
+ "lines": "M0 6V34",
+ "dots": [
+  [
+   0,
+   -30
+  ]
+ ],
+ "bold": {
+  "lines": "M0 14V34",
+  "dots": [
+   [
+    0,
+    -30
+   ]
+  ]
+ },
+ "fill": {
+  "cutScale": 0.7,
+  "cutWidth": 12,
+  "cutDots": [
+   [
+    0,
+    -21,
+    9
+   ]
+  ]
+ }
+}

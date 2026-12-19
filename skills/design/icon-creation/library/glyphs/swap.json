@@ -1,0 +1,13 @@
+{
+ "name": "swap",
+ "kind": "sign",
+ "lines": "M-34 -18H34L20 -32M34 18H-34L-20 32",
+ "bold": {
+  "lines": "M-34 -20H34L20 -34M34 20H-34L-20 34"
+ },
+ "fill": {
+  "cutScale": 0.82,
+  "cutWidth": 11
+ },
+ "dots": []
+}

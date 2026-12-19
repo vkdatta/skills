@@ -1,0 +1,25 @@
+/* Site theme for status-notch. Load AFTER notch.css. This is the only file to restyle.
+   The defaults below are the original smoked glass; replace them with your site's tokens. */
+#notchDock {
+  --sn-ink: 255 255 255;               /* R G B (no commas): text, dots, lines, buttons, at various opacities */
+  --sn-text: #e9eaec;                  /* panel body text */
+  --sn-bg: rgba(0, 0, 0, .52);         /* glass */
+  --sn-border: rgba(255, 255, 255, .06);
+  --sn-shadow: 0 0 37px rgba(0, 0, 0, .28);
+  --sn-font: inherit;
+  --sn-loader: #9a9da3;                /* pulse bars */
+  --sn-ok: rgba(52, 199, 120, .65);    --sn-ok-text: #b8f1d2;    --sn-ok-line: #b4f0cf;
+  --sn-error: rgba(235, 87, 70, .75);  --sn-error-text: #ffc2bb; --sn-error-line: #ffb1a8;
+  --sn-warn: rgba(255, 207, 92, .7);   --sn-warn-text: #ffd98a;  --sn-unread: #ffcf5c;
+}
+
+/* Example for a light theme. Match the selector your site uses for light mode.
+html[data-theme="light"] #notchDock {
+  --sn-ink: 12 38 47; --sn-text: #17353f; --sn-loader: #5b6f76;
+  --sn-bg: rgba(250, 255, 253, .78); --sn-border: rgba(12, 38, 47, .16);
+  --sn-shadow: 0 6px 30px rgba(12, 38, 47, .2);
+  --sn-ok-text: #0b5a35; --sn-ok-line: #0b5a35;
+  --sn-error-text: #8c2116; --sn-error-line: #8c2116;
+  --sn-warn-text: #7a4a00; --sn-unread: #d98a00;
+}
+*/

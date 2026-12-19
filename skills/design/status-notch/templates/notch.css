@@ -1,0 +1,101 @@
+/* status-notch structure. Do not edit: change colours in theme.css. */
+#notchDock{--sn-ink:255 255 255;--sn-bg:rgba(0,0,0,.52);--sn-border:rgba(255,255,255,.06);--sn-shadow:0 0 37px rgba(0,0,0,.28);--sn-text:#e9eaec;--sn-font:inherit;--sn-ok-text:#b8f1d2;--sn-error-text:#ffc2bb;--sn-warn-text:#ffd98a;--sn-ok-line:#b4f0cf;--sn-error-line:#ffb1a8;--sn-ok:rgba(52,199,120,.65);--sn-error:rgba(235,87,70,.75);--sn-warn:rgba(255,207,92,.7);--sn-unread:#ffcf5c;--sn-loader:#9a9da3;font-family:var(--sn-font);letter-spacing:normal;text-transform:none}
+/* keep host page styles from reshaping the notch */
+:where(#notchDock) *{box-sizing:border-box}
+:where(#notchDock) button{font:inherit;margin:0;letter-spacing:normal;text-transform:none;line-height:normal}
+#notchDock .sn-icon{display:block;flex:none;max-width:none}
+/* ═══ Notch: ONE smoked-glass circle at rest (grows into a pill / card) + Pasito stepper under it ═══
+   Smoked glass = dark tint + heavy blur on whatever is behind it. */
+#notchDock{touch-action:pan-y;position:fixed;inset:auto;right:10px;bottom:10px;margin:0;padding:0;border:0;background:transparent;overflow:visible;width:max-content;height:max-content;max-width:calc(100vw - 20px);z-index:1000;display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:rgb(var(--sn-ink));font-size:11px;line-height:1.4;text-align:left;--ox:100%;--oy:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* anchors: the notch grows away from the edge it is attached to */
+#notchDock[data-h="l"]{align-items:flex-start;--ox:0}
+#notchDock[data-h="c"]{align-items:center;--ox:50%}
+#notchDock[data-v="t"]{--oy:0}
+#notchDock[data-v="m"]{--oy:50%}
+#notchDock.dragging{cursor:grabbing}
+#notchDock.dragging .status-notch,#notchDock.dragging .notch-stepper{box-shadow:0 0 0 2px rgb(var(--sn-ink) / .28),0 10px 44px rgba(0,0,0,.35)}
+.status-notch,.notch-stepper{background:var(--sn-bg);-webkit-backdrop-filter:blur(38px) saturate(100%);backdrop-filter:blur(38px) saturate(100%);border:2px solid var(--sn-border);box-shadow:var(--sn-shadow);color:rgb(var(--sn-ink))}
+.status-notch{display:none;flex-direction:column;box-sizing:border-box;max-width:calc(100vw - 20px);border-radius:999px;overflow:hidden;cursor:pointer;transform-origin:var(--ox) var(--oy);position:relative;touch-action:pan-y}
+.status-notch.show{display:flex}
+.status-notch.multi{border-radius:23px}
+.status-notch.expanded{width:min(380px,calc(100vw - 20px));cursor:pointer}
+.status-notch.pop{animation:notch-pop .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes notch-pop{0%{transform:scale(.7);opacity:.55}100%{transform:none;opacity:1}}
+/* rest state: just a small circle */
+.status-notch.idle{width:26px;height:26px;border-radius:50%}
+.notch-row.idle{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.notch-row.idle::after{content:'';width:6px;height:6px;border-radius:50%;background:rgb(var(--sn-ink) / .55)}
+/* rows */
+.notch-row{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:11px;font-weight:600;line-height:1.3;position:relative;overflow:hidden}
+.notch-row.idle{padding:0}
+.notch-row+.notch-row{border-top:1px solid rgb(var(--sn-ink) / .1)}
+.notch-row.success .notch-text{color:var(--sn-ok-text)}.notch-row.error .notch-text{color:var(--sn-error-text)}
+.notch-text{flex:1;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.notch-more{font-size:9px;opacity:.7}
+.notch-ico{font-style:normal;width:15px;height:15px;flex:0 0 15px;border-radius:50%;background:rgb(var(--sn-ink) / .18);display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.notch-ico .sn-icon{width:11px;height:11px}
+.notch-row.success .notch-ico,.notch-log.success .notch-ico{background:var(--sn-ok)}
+.notch-row.error .notch-ico,.notch-log.error .notch-ico{background:var(--sn-error)}
+
+.notch-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(var(--sn-ink) / .14)}
+.notch-bar i{display:block;height:100%;background:rgb(var(--sn-ink));transition:width .12s linear}
+/* details panel */
+.notch-details{border-top:1px solid rgb(var(--sn-ink) / .1);color:var(--sn-text);padding:12px 14px 10px;font-size:11px;line-height:1.45;max-height:min(60dvh,420px);overflow:auto;overscroll-behavior:contain;cursor:default;touch-action:pan-y}
+.notch-details::-webkit-scrollbar,.dbg-log::-webkit-scrollbar{width:6px}
+.notch-details::-webkit-scrollbar-thumb,.dbg-log::-webkit-scrollbar-thumb{background:rgb(var(--sn-ink) / .25);border-radius:9px}
+.notch-section+.notch-section{margin-top:12px}
+.notch-section h4{margin:0 0 6px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--sn-ink) / .55);font-weight:700}
+.notch-item{padding:8px 0;border-top:1px solid rgb(var(--sn-ink) / .1)}
+.notch-item:first-of-type{border-top:0;padding-top:2px}
+.notch-item-head{display:flex;align-items:center;gap:8px}
+.notch-item-head b{flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere}
+.notch-item-head small,.notch-log small{color:rgb(var(--sn-ink) / .5);font-size:9px;white-space:nowrap}
+.notch-item p{margin:4px 0 0 21px;color:rgb(var(--sn-ink) / .65);font-size:10.5px}
+.notch-item .notch-progress{height:3px;margin:7px 0 3px 21px;border-radius:99px;overflow:hidden;background:rgb(var(--sn-ink) / .16)}
+.notch-item .notch-progress i{display:block;height:100%;background:rgb(var(--sn-ink));transition:width .15s}
+.notch-item>small{display:block;margin-left:21px;color:rgb(var(--sn-ink) / .5);font-size:9px}
+.notch-log{display:grid;grid-template-columns:15px minmax(0,1fr) auto;gap:8px;align-items:start;padding:4px 0}
+.notch-log span{overflow-wrap:anywhere}
+.notch-log.error span{color:var(--sn-error-text)}
+.notch-empty{margin:2px 0;color:rgb(var(--sn-ink) / .55)}
+.notch-hint{margin:10px 0 0;text-align:center;color:rgb(var(--sn-ink) / .35);font-size:9px}
+.dbg-actions{display:flex;gap:8px;margin-top:10px}
+.notch-dismiss{flex:1;min-height:30px;border:1px solid rgb(var(--sn-ink) / .14);background:rgb(var(--sn-ink) / .08);color:rgb(var(--sn-ink));border-radius:999px;font:600 10px/1 inherit;font-family:inherit;cursor:pointer;transition:background .15s}
+.notch-dismiss:hover{background:rgb(var(--sn-ink) / .18)}
+/* debug log */
+.dbg-log{max-height:min(46dvh,320px);overflow:auto;overscroll-behavior:contain;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;user-select:text;cursor:text;touch-action:pan-y}
+.dbg-line{white-space:pre-wrap;overflow-wrap:anywhere;color:rgb(var(--sn-ink) / .88)}
+.dbg-line.trace{color:rgb(var(--sn-ink) / .45)}.dbg-line.warn{color:var(--sn-warn-text)}.dbg-line.error{color:var(--sn-error-line)}.dbg-line.ok{color:var(--sn-ok-line)}
+/* stepper (Pasito): smoked pill under the circle; the bar stretches over both dots, then settles */
+.notch-stepper{display:none;padding:5px 7px;border-radius:999px;touch-action:pan-y}
+.notch-stepper .pasito{--ps:7px;--pl:20px;position:relative;display:flex}
+.notch-stepper .pasito-slot{position:relative;width:var(--pl);height:var(--ps);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.notch-stepper .pasito-slot::after{content:'';position:absolute;inset:-10px -2px}
+.notch-stepper .pasito-dot{width:var(--ps);height:var(--ps);border-radius:50%;background:rgb(var(--sn-ink) / .3);transition:background .25s,transform .2s,box-shadow .2s}
+.notch-stepper .pasito-slot:hover .pasito-dot{transform:scale(1.25)}
+.notch-stepper .pasito-slot.unread .pasito-dot{background:var(--sn-unread);box-shadow:0 0 0 3px rgba(255,207,92,.25)}
+.notch-stepper .pasito-ind{position:absolute;top:0;left:0;height:var(--ps);width:var(--pl);border-radius:999px;background:rgb(var(--sn-ink));pointer-events:none;transition:left .2s cubic-bezier(.4,0,.2,1),width .2s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.notch-stepper .pasito-ind{transition:none}.status-notch.pop{animation:none}}
+/* log panels: 5000-entry logs, newest first, JSON download */
+.dbg-actions{flex-wrap:wrap}
+.dbg-actions .notch-dismiss{flex:1 1 42%}
+.notch-dismiss.dbg-more{display:block;width:100%;margin-top:8px;flex:none}
+.notch-ctx{display:block;margin-top:2px;font:9px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:rgb(var(--sn-ink) / .5);overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+.notch-log.error .notch-ctx{color:rgba(255,177,168,.7)}
+.notch-stepper.show{display:inline-flex}
+.notch-details,.dbg-log{-webkit-user-select:text;user-select:text}
+.status-notch.idle.has-unread::before{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--sn-unread);pointer-events:none}
+.notch-row.head{padding:9px 12px 9px 14px;font-size:12px;font-weight:700}
+.notch-row.warn .notch-ico{background:var(--sn-warn)}
+.notch-close{flex:0 0 22px;width:22px;height:22px;margin-left:auto;padding:0;border:0;border-radius:50%;background:rgb(var(--sn-ink) / .12);color:rgb(var(--sn-ink));display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.notch-close .sn-icon{width:12px;height:12px}
+.notch-hint{text-align:left}
+
+/* loader: three softly pulsing bars */
+.loading-bars{display:inline-flex;gap:4px;align-items:center;justify-content:center;height:13px;color:var(--sn-loader)}
+.loading-bar{display:block;width:3px;background:currentColor;border-radius:2px;animation:loading-pulse 1.2s infinite}
+.loading-bar:nth-child(1){height:5px;animation-delay:-.2s}
+.loading-bar:nth-child(2){height:9px;animation-delay:-.1s}
+.loading-bar:nth-child(3){height:5px}
+@keyframes loading-pulse{0%,40%,100%{opacity:.3}20%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.loading-bar{animation-duration:2.4s}}
