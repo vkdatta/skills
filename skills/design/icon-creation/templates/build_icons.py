@@ -93,7 +93,7 @@ def write_icon(spec, out_dir, preview=True):
         page = ('<!doctype html><meta charset="utf-8"><style>body{display:flex;flex-wrap:wrap;gap:24px;'
                 'font-family:system-ui;padding:24px;color:#111;background:#fff}figure{margin:0;text-align:center}'
                 'svg{margin:8px}'
-                "@font-face{font-family:'dexy';src:url('https://vkfonts.storage.googleapis.com/dexy.woff2') format('woff2');"
+                "@font-face{font-family:'classy';src:url('https://vkfonts.storage.googleapis.com/classy.woff2') format('woff2');"
                 'font-weight:normal;font-style:normal}</style>' + cells)
         (out / "preview.html").write_text(page, encoding="utf-8")
     return svgs

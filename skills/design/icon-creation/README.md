@@ -37,5 +37,6 @@ Python 3.8+, numpy, opencv-python(-headless). Optional: shapely + svgelements (s
 ## Good to know
 
 - Outline weights are live strokes; halo-mode combos bake the base into filled shapes around the badge.
+- Any lettering in an icon is live `classy` text (see *Text in icons* in `SKILL.md`); SVGs used as `<img>` cannot load the font.
 - Company logos and government emblems stay their owners' property; film and book characters are not drawn.
 - Set your own license for the icons you create before publishing them.

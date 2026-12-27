@@ -202,15 +202,38 @@ license in `NOTICE`); never claim a mark is open source unless verified; otherwi
 
 ## Text in icons
 
-Prefer drawn paths. Only when an icon needs lettering use a live `<text font-family="dexy">` (never another font, no
-`font-weight`; bold only: `stroke="currentColor" stroke-width="8" stroke-linejoin="round" paint-order="stroke"`). The
-`@font-face` for dexy (`https://vkfonts.storage.googleapis.com/dexy.woff2`) lives in the page, never in the SVG (the
-generated preview has it). Center with `text-anchor="middle" dominant-baseline="central"` at `x="128" y="128"`. Fill:
-disc with text knocked out via `<mask>`. Tell the person that SVGs shown as `<img>` cannot load web fonts.
+**All lettering is set in the `classy` font. Never draw text in any other font** (the old `dexy` is retired). Prefer drawn
+paths when the letters are a simple shape; use live text whenever an icon needs words, digits, units or a sub/superscript
+(`10mp`, `x2`, `H2O`). Live `<text font-family="classy">`, no `font-weight`; bold only:
+`stroke="currentColor" stroke-width="8" stroke-linejoin="round" paint-order="stroke"`.
+
+The `@font-face` lives in the page, never in the SVG (the generated `preview.html` already has it):
+
+    @font-face {
+      font-family: 'classy';
+      src: url('https://vkfonts.storage.googleapis.com/classy.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+- **Place it by ink, not by the line box.** Use `text-anchor="middle"` and an explicit baseline `y` worked out from the glyph
+  extents, so the letters (not the font's ascent/descent) are centered. For one short line `x="128" y="128"` with
+  `dominant-baseline="central"` is acceptable. Fit the lettering inside 16..240 (bold included).
+- **Several lines** (`10` over `mp`): one `<text>` per line, same `font-size`, baselines one line pitch apart (about 1.0 x size).
+- **Sub / superscript:** a second `<text>` at about 55% of the main size, centered on a corner or edge point of the 256 square
+  (top right = superscript, bottom right = subscript). Cut the main text away around it (mask rectangle, gap about 6% of the
+  canvas) so the two never touch.
+- **Weights:** classy has one weight, so thin, light and regular are the same plain text; bold adds the stroke above; **fill** is a
+  disc or rounded square (circle r 112, or 224 rounded square, outer edge inside 8..248) with the text knocked out via `<mask>`;
+  duotone is regular with a 20% tint shape behind. Do not fake thin/light by shrinking the glyphs.
+- **Masks:** put `<mask>` directly under `<svg>` (never inside `<defs>`) and give it an `id` unique to that file, for example
+  `{name}-cut`, so several inline icons on one page cannot share a mask. Mask content may use `#fff` / `#000` only.
+- Tell the person that an SVG shown as `<img>` cannot load web fonts: text icons need inline SVG or the Delluna renderer.
+- The Delluna **Text icon maker** (Studio and Admin) builds exactly this, and Admin can register the result.
 
 ## Clean output
 
-Only the `<svg>` root and drawing elements: no comments, title, desc, metadata, editor tags, ids, classes, inline styles,
+Only the `<svg>` root and drawing elements: no comments, title, desc, metadata, editor tags, ids (the one exception: the `id` of a `<mask>`), classes, inline styles,
 data attributes, raster images, filters, gradients, scripts. Color is always `currentColor`. Licenses go in a separate
 file. `check lint` enforces this.
 

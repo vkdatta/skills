@@ -1,11 +1,11 @@
 name: icon-creation
 display_name: Icon Creation
-version: 1.4.0
+version: 1.5.0
 category: design
 summary: Soft, consistent SVG icon families in six weights, with base+badge combos, checks and packaging.
 description: Create clean, soft, homogeneous SVG icon families in six weights (thin, light, regular, bold, fill, duotone) from a word, a sketch, an image or an existing SVG; builds whole families of "base + badge" variants (X-add, X-lock, X-search...) in one command, with checking, contact sheet and packaging included. Use for any request for an icon, glyph, pictogram, symbol or icon set, for restyling an SVG into weights, or for new icons that must match existing ones, even if "SVG" is never said.
 entrypoint: SKILL.md
-updated: 2026-12-16
+updated: 2026-12-27
 inputs:
   - name only
   - text description
@@ -22,7 +22,7 @@ requirements:
   build: "standard library only (build_icons.py)"
   fills: "numpy + opencv-python (geom.py); shapely + svgelements optional"
   pictures: "playwright + chromium (check.py sheet/bbox/zoom)"
-tags: [icons, svg, design-system, combo, badges]
+tags: [icons, svg, design-system, combo, badges, text, classy]
 commands:
   - python3 templates/icons.py build|combo|check|glyphs|pack
   - python3 tests/selftest.py

@@ -60,17 +60,17 @@ def lint(d):
             if tag in BAD_TAGS: errs.append(f"{p.name}: <{tag}> not allowed")
             for a, v in el.attrib.items():
                 a = a.split("}")[-1]
-                if a in BAD_ATTRS or a.startswith("data-"): errs.append(f"{p.name}: attribute {a} not allowed")
-                if a in ("fill", "stroke") and v not in ("none", "currentColor") and not (tag in ("rect", "circle", "path", "text") and v in ("#fff", "#000", "white", "black")):
+                if (a in BAD_ATTRS and not (a == "id" and tag == "mask")) or a.startswith("data-"): errs.append(f"{p.name}: attribute {a} not allowed")
+                if a in ("fill", "stroke") and v not in ("none", "currentColor") and not (tag in ("rect", "circle", "path", "text", "g") and v in ("#fff", "#000", "white", "black")):
                     errs.append(f"{p.name}: {a}={v!r} (colour must be currentColor)")
                 if a == "opacity" and style != "duotone":
                     errs.append(f"{p.name}: opacity only belongs in duotone")
-                if a == "stroke-width" and style in STROKE or (a == "stroke-width" and style == ""):
+                if tag != "text" and (a == "stroke-width" and style in STROKE or (a == "stroke-width" and style == "")):
                     if v != STROKE[style]:
                         errs.append(f"{p.name}: stroke-width {v}, expected {STROKE[style]}")
             if tag == "text":
-                if el.get("font-family") != "dexy": errs.append(f"{p.name}: <text> must use font-family=\"dexy\"")
-                if el.get("font-weight"): errs.append(f"{p.name}: dexy has one weight, drop font-weight")
+                if el.get("font-family") != "classy": errs.append(f"{p.name}: <text> must use font-family=\"classy\"")
+                if el.get("font-weight"): errs.append(f"{p.name}: classy is set at its normal weight, drop font-weight")
         if re.search(r"<!--", txt): errs.append(f"{p.name}: comment")
         if style == "fill" and "stroke-width=\"16\"" in txt and "fill-rule" not in txt:
             errs.append(f"{p.name}: fill looks like the outline (no evenodd solid)")
