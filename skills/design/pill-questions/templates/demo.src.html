@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pill Questions demo</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="pill-questions.css">
+<style>
+  /* demo page only */
+  body { margin: 0; min-height: 100dvh; background: var(--pq-on-ink); color: var(--pq-ink); font: 500 15px/1.3 var(--pq-sans); }
+  .demo { position: fixed; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 8px; width: min(92vw, 420px); font-size: 13px; color: var(--pq-muted); }
+  .demo .gap { margin-top: 10px; }
+  .demo .row { display: flex; gap: 2px; }
+  .demo button { border: 0; background: var(--pq-seg); color: var(--pq-seg-ink); padding: 9px 14px; font: inherit; font-size: 13px; border-radius: 5px; white-space: nowrap; cursor: pointer; }
+  .demo button:first-child { border-radius: 14px 5px 5px 14px; }
+  .demo button:last-child { border-radius: 5px 14px 14px 5px; }
+  .demo button[aria-pressed="true"] { background: var(--pq-sky-bg); color: var(--pq-sky-ink); box-shadow: inset 0 0 0 1px var(--pq-sky-line); }
+  #out { width: 100%; max-height: 28vh; margin: 12px 0 0; padding: 10px 12px; overflow: auto; border-radius: 12px; background: var(--pq-field); color: var(--pq-ink); font: 400 11px/1.4 var(--pq-mono); text-align: left; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="top" class="pq-top"></div>
+<div id="bottom" class="pq-bottom"></div>
+
+<div class="demo">
+  <span>Option style</span>
+  <div class="row" id="optStyle"></div>
+  <span class="gap">Theme</span>
+  <div class="row" id="theme"></div>
+  <pre id="out" aria-live="polite">Answers appear here.</pre>
+</div>
+
+<script src="pill-questions.js"></script>
+<script>
+  const R = PillQuestions.rules;
+  const questions = [
+    { label: "Year", question: "Which year does this project belong to?", rule: "A 4-digit year, 1900 to 2099", ok: R.year,
+      options: ["2026", "2025", ["Older", ["2024", "2023", ["Before that", ["2022", "2021"], "Why does this project date back so far?"]], "What held this project over from an earlier year?"]] },
+    { label: "Priority", question: "How urgent is this project for your team right now?", rule: "Words only, no numbers", ok: R.words,
+      options: ["High", "Medium", "Low"] },
+    { label: "Owner", question: "Who will be responsible for delivering this project?", rule: "A name, without numbers", ok: R.words,
+      options: ["Me", ["Team", ["Design", "Engineering", "Marketing"], "Why should a whole team own this?"]] },
+    { label: "Due", type: "date", question: "When is this project due?", rule: "A date as yyyy-mm-dd, or pick one below",
+      ok: R.date(["Today", "Tomorrow", "Next week", "Next month"]),
+      options: ["Today", "Tomorrow", ["Later", ["Next week", "Next month"], "What makes this deadline flexible?"]] }
+  ];
+  const out = document.getElementById("out");
+  const onChange = answers => { out.textContent = JSON.stringify(answers, null, 1); };
+  PillQuestions.mount(document.getElementById("top"), { questions, onChange });
+  PillQuestions.mount(document.getElementById("bottom"), { questions, onChange });
+
+  // demo controls
+  function group(id, items, current, apply) {
+    const box = document.getElementById(id);
+    items.forEach(([value, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label; b.dataset.v = value;
+      b.onclick = () => { apply(value); box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+      b.setAttribute("aria-pressed", value === current);
+      box.append(b);
+    });
+  }
+  group("optStyle", [["radio", "With radio"], ["checkbox", "With checkboxes"], ["none", "With none"]], "radio", PillQuestions.setOptionStyle);
+  group("theme", [["system", "System"], ["light", "Light"], ["dark", "Dark"]], "system", t => {
+    t === "system" ? document.documentElement.removeAttribute("data-theme") : document.documentElement.dataset.theme = t;
+  });
+</script>
+</body>
+</html>

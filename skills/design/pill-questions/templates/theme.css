@@ -1,0 +1,44 @@
+/* Pill Questions theme: the only file to edit per site.
+   1. Set the two font stacks to the site's own fonts (or load fonts.css for the original look).
+   2. Replace the colors with the site's tokens: surfaces, text, and the three states
+      (ok = answered, bad = invalid, sky = open).
+   3. Point the dark block at the site's own dark selector. Here it follows the system unless
+      <html data-theme="light"> or <html data-theme="dark"> is set.
+   Keep both modes readable: check answered, invalid, open and the dimmed cards behind the front menu. */
+:root {
+  --pq-sans: 'classy', system-ui, sans-serif;
+  --pq-mono: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace;
+  --pq-scheme: light;
+  --pq-panel: #ffffff; --pq-panel-line: #dcdce1; --pq-sel: #ececf0; --pq-hover: #f1f1f4;
+  --pq-ink: #141416; --pq-on-ink: #f4f4f6; --pq-muted: #6c6c75; --pq-faint: #b0b0b8; --pq-ring: #9a9aa3; --pq-focus: #8a8a94;
+  --pq-seg: #e9e9ed; --pq-seg-hover: #dfdfe4; --pq-seg-ink: #2a2a2e;
+  --pq-field: #f3f3f6; --pq-field-line: #d6d6dc;
+  --pq-ok-bg: #dcf5e6; --pq-ok-ink: #12683a; --pq-ok-line: #a8dcbd;
+  --pq-bad-bg: #fde3e6; --pq-bad-ink: #a3142f; --pq-bad-line: #f2b3bb; --pq-err: #b4233a;
+  --pq-sky-bg: #dde8ff; --pq-sky-ink: #1f4fb8; --pq-sky-line: #a9c1f2;
+  --pq-shadow: 0 12px 36px rgb(0 0 0 / .14); --pq-dim: rgb(0 0 0 / .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pq-scheme: dark;
+    --pq-panel: #1c1c1f; --pq-panel-line: #2e2e33; --pq-sel: #26262b; --pq-hover: #232327;
+    --pq-ink: #f2f2f3; --pq-on-ink: #0e0e10; --pq-muted: #8b8b94; --pq-faint: #5b5b63; --pq-ring: #6a6a73; --pq-focus: #5b5b64;
+    --pq-seg: #2b2b2f; --pq-seg-hover: #35353a; --pq-seg-ink: #dcdce0;
+    --pq-field: #252529; --pq-field-line: #36363c;
+    --pq-ok-bg: #11271b; --pq-ok-ink: #7ee2a8; --pq-ok-line: #1f4d33;
+    --pq-bad-bg: #301418; --pq-bad-ink: #ff9aa5; --pq-bad-line: #5c2229; --pq-err: #ff8b97;
+    --pq-sky-bg: #16243f; --pq-sky-ink: #8fb4ff; --pq-sky-line: #2a3f6b;
+    --pq-shadow: 0 16px 48px rgb(0 0 0 / .55); --pq-dim: rgb(0 0 0 / .22);
+  }
+}
+:root[data-theme="dark"] {
+  --pq-scheme: dark;
+  --pq-panel: #1c1c1f; --pq-panel-line: #2e2e33; --pq-sel: #26262b; --pq-hover: #232327;
+  --pq-ink: #f2f2f3; --pq-on-ink: #0e0e10; --pq-muted: #8b8b94; --pq-faint: #5b5b63; --pq-ring: #6a6a73; --pq-focus: #5b5b64;
+  --pq-seg: #2b2b2f; --pq-seg-hover: #35353a; --pq-seg-ink: #dcdce0;
+  --pq-field: #252529; --pq-field-line: #36363c;
+  --pq-ok-bg: #11271b; --pq-ok-ink: #7ee2a8; --pq-ok-line: #1f4d33;
+  --pq-bad-bg: #301418; --pq-bad-ink: #ff9aa5; --pq-bad-line: #5c2229; --pq-err: #ff8b97;
+  --pq-sky-bg: #16243f; --pq-sky-ink: #8fb4ff; --pq-sky-line: #2a3f6b;
+  --pq-shadow: 0 16px 48px rgb(0 0 0 / .55); --pq-dim: rgb(0 0 0 / .22);
+}
