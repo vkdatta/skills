@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 
 STYLES = ["thin", "light", "", "bold", "fill", "duotone"]          # "" = regular
 SUFFIX = {"thin": "-thin", "light": "-light", "": "", "bold": "-bold", "fill": "-fill", "duotone": "-duotone"}
-STROKE = {"thin": "8", "light": "12", "": "16", "bold": "24", "duotone": "16"}
+STROKE = {"thin": "8", "light": "12", "": "16", "bold": "20", "duotone": "16"}
 BAD_TAGS = {"title", "desc", "metadata", "style", "script", "defs", "linearGradient", "radialGradient",
             "filter", "image", "marker", "foreignObject", "use", "symbol"}
 BAD_ATTRS = {"id", "class", "style"}
@@ -43,6 +43,10 @@ def lint(d):
         for s in STYLES:
             if s not in st:
                 errs.append(f"{name}: missing {SUFFIX[s] or 'regular'} file")
+    scales = {}
+    for name, st in groups(d).items():
+        w = re.search(r'stroke-width="([\d.]+)"', st[""].read_text()) if "" in st else None
+        scales[name] = float(w[1]) / 16 if w and float(w[1]) > 16 else 1
     for p in svg_files(d):
         txt = p.read_text(encoding="utf-8")
         try:
@@ -66,7 +70,8 @@ def lint(d):
                 if a == "opacity" and style != "duotone":
                     errs.append(f"{p.name}: opacity only belongs in duotone")
                 if tag != "text" and (a == "stroke-width" and style in STROKE or (a == "stroke-width" and style == "")):
-                    if v != STROKE[style]:
+                    scale = scales.get(re.sub(r"-(thin|light|bold|fill|duotone)$", "", p.stem), 1)
+                    if abs(float(v) - float(STROKE[style]) * scale) > 0.05:
                         errs.append(f"{p.name}: stroke-width {v}, expected {STROKE[style]}")
             if tag == "text":
                 if el.get("font-family") != "classy": errs.append(f"{p.name}: <text> must use font-family=\"classy\"")
@@ -115,7 +120,8 @@ def bbox(d, strict=False, tol=0.5):
                                  "(fine only for protruding tips: stem, fuse, ground line)")
             if "" in box and "fill" in box:
                 r, fl = box[""], box["fill"]
-                if fl[0] > r[0] + 6 or fl[1] > r[1] + 6 or fl[2] < r[2] - 6 or fl[3] < r[3] - 6:
+                plate = abs(fl[0] - 16) < 1 and abs(fl[2] - 240) < 1
+                if not plate and (fl[0] > r[0] + 6 or fl[1] > r[1] + 6 or fl[2] < r[2] - 6 or fl[3] < r[3] - 6):
                     errs.append(f"{name}: fill is smaller than regular {tuple(round(v) for v in fl)} vs {tuple(round(v) for v in r)}")
             rows.append((name, box))
         b.close()

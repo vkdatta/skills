@@ -35,16 +35,8 @@ All coordinates are on the 256 grid, centerline, regular weight (stroke 16). Com
 
 ## Open-stroke subjects (no body to grow)
 
-Signal fans, rays, waves, brackets, sparkles: every part is a stroke, so "fill = regular outer edge" would just equal the
-outline. Draw the fill as **solid bands** instead and keep the outer silhouette identical.
-
-| Part | Rule |
-|---|---|
-| spacing | concentric arcs 48 apart (centerline); first arc 48 from the dot, so bold keeps >= 20 clear |
-| arc span | +-45 degrees about the vertical, round caps |
-| fill band | thickness 30, outer edge = regular outer edge (r + 8), center r + 8 - 15; end angle `asin((x_ext - 15) / center)` so the end cap reaches the same x as the regular cap; dot r 12 stays a disc |
-| duotone tint | the wedge the arcs span (apex at the dot, radius = outer arc centerline); its corners sit under the end caps |
-| reference | `examples/wifi/make_base.py` (dot + 3 arcs = "4 bars"; 1 arc fewer = lower signal) |
+Fill = rounded square with the glyph cut out (`"fillStyle": "plate"`, see SKILL.md *Weight rules*). No thickened bands.
+Spacing: concentric arcs 48 apart; duotone tints the wedge they span.
 
 ## Combo conventions
 

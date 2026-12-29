@@ -89,7 +89,7 @@ def weight_data(spec, bold):
 def ink(spec, R, bold):
     """raster of the outline ink of a spec at regular (16) or bold (24)"""
     d = weight_data(spec, bold)
-    w, dr = (24, 16) if bold else (16, 12)
+    w, dr = (20, 14) if bold else (16, 12)
     m = R.strokes(parse((d.get("body") or "") + (d.get("lines") or "")), w)
     for x, y, *_ in (d.get("dots") or []) + (d.get("cutDots") or []):
         m |= R.disc(x, y, dr)
@@ -196,6 +196,9 @@ def build(combo_path, out_dir, report=True):
     combo = json.loads(cp.read_text(encoding="utf-8"))
     base, bpath = load_base(combo["base"], cp.parent)
     lay = combo.get("layout", {})
+    plate = make.is_open(base)
+    if plate and "fill" not in base:          # outline ink stands in for the base while fitting the badge
+        base["knock"] = {"plate": "", "add": (base.get("body") or "") + base.get("lines", ""), "addWidth": 16}
     corner, disc = lay.get("corner", "br"), lay.get("disc", 46)
     clear, margin = lay.get("clear", 16), lay.get("margin", 8)
     prefix = combo.get("prefix", f"{base.get('name', cp.stem)}-")
@@ -236,7 +239,7 @@ def build(combo_path, out_dir, report=True):
             bmask &= ~Rf.disc(x, y, base.get("cutR", 12))
         bmask &= ~halo
         solids = {}
-        for wname, w, dr, bold in (("thin", 8, 8, False), ("light", 12, 10, False), ("regular", 16, 12, False), ("bold", 24, 16, True)):
+        for wname, w, dr, bold in (("thin", 8, 8, False), ("light", 12, 10, False), ("regular", 16, 12, False), ("bold", 20, 14, True)):
             d_ = weight_data(base_t, bold)
             m = Rf.strokes(parse((d_.get("body") or "") + (d_.get("lines") or "")), w)
             for x, y, *_ in (d_.get("dots") or []) + (d_.get("cutDots") or []):
@@ -259,6 +262,8 @@ def build(combo_path, out_dir, report=True):
         pt["name"] = prefix + combo["plain"]
         pt["fill"] = Rf.trace(geom.knock(base["knock"], Rf, 1, pdx, pdy)) if "knock" in base else pt["fill"]
         pt.pop("knock", None)
+        if plate:
+            pt["fill"] = make.plate_fill(pt); pt.pop("body", None); pt["fillDots"] = []
         build_icons.write_icon(pt, out, preview=False); written.append(pt["name"])
         print(f"  {pt['name']:28s} (base alone, centred)")
 
@@ -274,6 +279,8 @@ def build(combo_path, out_dir, report=True):
             print(f"  WARNING {name}: fill of badge is only {gap:.1f} from the base fill (want >= 12)")
         sp = add_badge(base_t, base_fill_d, g, B, name)
         sp["fill"] = base_fill_d + Rf.trace(gmask)
+        if plate:
+            sp["fill"] = make.plate_fill(sp); sp.pop("body", None); sp["fillDots"] = []
         build_icons.write_icon(sp, out, preview=False)
         written.append(name)
         print(f"  {name:28s} glyph {g['name']:12s} fill gap {gap:5.1f}")

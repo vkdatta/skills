@@ -22,6 +22,6 @@ for r in RADII:
              f"A{f(h)} {f(h)} 0 0 1 {f(Pi1[0])} {f(Pi1[1])}A{f(rho - h)} {f(rho - h)} 0 0 0 {f(Pi0[0])} {f(Pi0[1])}"
              f"A{f(h)} {f(h)} 0 0 1 {f(Po0[0])} {f(Po0[1])}Z")
 fill += f"M{cx - 12} {cy}A12 12 0 1 0 {cx + 12} {cy}A12 12 0 1 0 {cx - 12} {cy}Z"
-spec = dict(name="wifi", body="", lines=lines, dots=[[cx, cy]], tint=tint, fill=fill, fillDots=[])
+spec = dict(name="wifi", body="", lines=lines, dots=[[cx, cy]], tint=tint, fill=fill, fillDots=[], fillStyle="plate")
 (pathlib.Path(__file__).parent / "wifi.json").write_text(json.dumps(spec, indent=1) + "\n")
 print("wrote wifi.json")

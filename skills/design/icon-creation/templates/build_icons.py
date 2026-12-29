@@ -1,6 +1,6 @@
 import json, re, sys, pathlib
 
-WEIGHTS = {"thin": (8, 8), "light": (12, 10), "regular": (16, 12), "bold": (24, 16)}
+WEIGHTS = {"thin": (8, 8), "light": (12, 10), "regular": (16, 12), "bold": (20, 14)}
 STYLES = ["thin", "light", "regular", "bold", "fill", "duotone"]
 
 def num(v):
@@ -60,6 +60,7 @@ def draw(spec, style):
             inner += f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(dot * k)}"/>'
         return svg(inner, grid)
     weight = "regular" if style == "duotone" else style
+    scale = spec.get("strokeScale", 1)      # heavier source sets (24-grid stroke 2 = 4/3)
     data = {**spec, **spec.get("bold", {})} if style == "bold" else spec
     width, radius = WEIGHTS[weight]
     inner = ""
@@ -67,8 +68,9 @@ def draw(spec, style):
         inner += f'<path opacity="0.2" d="{data.get("tint", data.get("body", ""))}"/>'
     d = data.get("body", "") + data.get("lines", "")
     if d:
-        inner += (f'<path fill="none" stroke="currentColor" stroke-width="{num(width * k)}" '
-                  f'stroke-linecap="round" stroke-linejoin="round" d="{d}"/>')
+        inner += (f'<path fill="none" stroke="currentColor" stroke-width="{num(width * scale * k)}" '
+                  f'stroke-linecap="{"butt" if spec.get("caps") == "butt" else "round"}" '
+                  f'stroke-linejoin="{"miter" if spec.get("caps") == "butt" else "round"}" d="{d}"/>')
     for x, y in data.get("dots", []) + data.get("cutDots", []):
         inner += f'<circle cx="{num(x)}" cy="{num(y)}" r="{num(radius * k)}"/>'
     solid = data.get("solid", {}).get(weight)       # pre-cut filled shape of the base (combo halo mode)

@@ -45,8 +45,8 @@ For every icon, all six files unless fewer are requested:
 | `{name}-thin.svg` | stroke 8 |
 | `{name}-light.svg` | stroke 12 |
 | `{name}.svg` | stroke 16 (the master) |
-| `{name}-bold.svg` | stroke 24 |
-| `{name}-fill.svg` | solid silhouette (= outer edge of regular) with details cut out |
+| `{name}-bold.svg` | stroke 20 |
+| `{name}-fill.svg` | solid silhouette with details cut out; nothing to fill: black rounded square with the icon cut out |
 | `{name}-duotone.svg` | regular, plus a 20% tint behind |
 
 `{name}` is lowercase kebab-case. Deliver a **zip of the SVGs plus the contact sheet PNG**, not 54 file cards.
@@ -82,7 +82,7 @@ alternative ("`none` is the plain icon; say if you meant a no-signal state").
 ## Geometry (256 grid, regular weight)
 
 - Canvas `0 0 256 256`, stroke 16, `round` caps and joins.
-- **Centerline** stays inside 16 to 240. The **outer edge** is the centerline plus 8 (regular), plus 12 (bold) and should stay
+- **Centerline** stays inside 16 to 240. The **outer edge** is the centerline plus 8 (regular), plus 10 (bold) and should stay
   inside **8 to 248**, bold included (`check` warns; combos enforce it). Only tips that protrude (stem, fuse, ground
   line) may reach centerline 248; anything clipped by the canvas is an error.
 - Optical size: circle and disc 208 across, centerline r 96; tall objects about 224 tall; wide objects up to 240 wide.
@@ -90,23 +90,23 @@ alternative ("`none` is the plain icon; say if you meant a no-signal state").
 - Corner radius on the centerline: 8 small parts, 16 standard, 24 or more for large bodies. No sharp 90 degree corners.
 - Angles of 45, 30 or 15 degrees where the subject allows. Snap anchors to multiples of 4, preferably 8.
 - **Gaps are edge to edge.** Between separate stroked parts: clear gap >= 16 at regular and >= 12 at bold as a hard
-  minimum; aim for 32 / 24, i.e. **center-to-center spacing 48** (concentric arcs, rings, bars). A dot of radius 12 (bold 16)
+  minimum; aim for 32 / 24, i.e. **center-to-center spacing 48** (concentric arcs, rings, bars). A dot of radius 12 (bold 14)
   next to a stroke needs center distance >= 52. Exploded pieces (donut sectors) are separated by a stroke, not empty space.
-- Dot radius: thin 8, light 10, regular 12, bold 16. Weights grow evenly about the centerline (edges +4, +6, +8, +12).
+- Dot radius: thin 8, light 10, regular 12, bold 14. Weights grow about the centerline (edges +4, +6, +8, +10).
   Never rescale between weights; only the stroke changes.
 
 ## Weight rules
 
-- **Fill** = regular outer edge, solid, details cut out. Build it with `knock`: `plate` = centerline silhouette, `grow` 8.
+- **Fill, closed body** = regular outer edge, solid, details cut out. Build it with `knock`: `plate` = centerline silhouette, `grow` 8.
   Never shrink it. Cut: interior dots `cutDots` (r 12); enclosed features `holes`; interior lines `cuts` (8 to 12 wide);
-  protruding strokes (stem, fuse, handle) stay solid via `add`. `closeAfter` rounds the joins `add` creates.
-- **Signs without a body** (currency, check, plus, a keyhole): fill is a **disc** (outer r 104; r 46 in a badge) with the
-  glyph knocked out at about 0.7 scale and 11 to 12 wide.
-- **Open-stroke subjects with no body** (signal fans, rays, waves, brackets): there is nothing to "grow". Fill = the same
-  strokes as **solid bands**: round-capped, thickness about 30, positioned so their **outer edges equal the regular
-  outer edges** and their ends match the regular x extent; the dot stays r 12. Duotone tints the **region they span** (a
-  wedge for a fan), whose corners hide under the stroke caps. Hand-build that fill path (see `examples/wifi/make_base.py`).
+  protruding strokes (stem, fuse, handle) stay solid via `add`.
+- **Fill, nothing to fill** (signs, stroke figures, waves, fans, snowflakes, arrows, letters): a solid rounded square (16..240,
+  radius 52) with the icon cut out, so the background shows through. Glyph scaled to at most 0.72, cut 14 wide.
+  **Never fill these by thickening strokes: fill must not read as a heavier bold.** Automatic when a spec has no `body`,
+  `fill` or `knock.plate`; set `"fillStyle": "plate"` when it has a plate only for a small part (a head on a stick figure).
 - **Duotone** = regular + 20% tint under the part that reads as the body. `tint` sets it.
+- **Heavier sources:** to match a set whose regular is heavier than 16, set `strokeScale` (24-grid stroke 2 = 1.3333);
+  all weights scale with it. `"caps": "butt"` matches sets with flat ends and sharp joins.
 - **Bold** may simplify so holes stay open (`bold` overrides of `lines`, `dots`, `cutDots`, `body`); never shrink the icon.
 
 ## Combos: base + badge
@@ -182,7 +182,7 @@ a bomb fit at full size; solid boxes get the halo). `knock` blocks are transform
 The source is the truth for shape and proportion.
 1. Read its `viewBox`, and whether it is stroked (centerlines) or filled (outlines).
 2. **Stroked:** copy path data into the spec, set `grid`, recompute onto 256 for an offset viewBox. A 24-grid stroke-2 icon
-   is heavier than 16 on 256 (21): redraw at 16.
+   is heavier than 16 on 256 (21): keep it with `strokeScale` if matching that set, else redraw at 16.
 3. **Filled outline:** trace the centerline midway between inner and outer contours, then rebuild. Never stroke an outline.
 4. Overlay old and new at regular weight and correct drift. Change only what was asked; report what you altered.
 **Mixed sources** (24-grid beside 256-grid, a `0 -960 960 960` Material export): point it out and redraw outliers.
