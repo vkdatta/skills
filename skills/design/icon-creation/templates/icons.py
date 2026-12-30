@@ -1,5 +1,6 @@
 """icons.py - the one entry point.   python3 templates/icons.py <command> ...
 
+  trace  IMG NAME OUT/            approved line-art image -> OUT/NAME.json + overlay (see img2svg.py)
   build  SPEC.json OUT/            one icon, six weights            (= make.py)
   combo  COMBO.json OUT/           base + badges family, then checks (see combo.py)
   check  OUT/ [--png s.png] [--strict]   lint + bbox + contact sheet  (see check.py)
@@ -17,7 +18,9 @@ sys.path.insert(0, str(HERE))
 def main(a):
     if not a: sys.exit(__doc__)
     cmd = a[0]
-    if cmd == "build" and len(a) == 3:
+    if cmd == "trace":
+        import img2svg; img2svg.main(a[1:])
+    elif cmd == "build" and len(a) == 3:
         import make; make.main(a[1], a[2])
         import check; check.run_all(a[2])
     elif cmd == "combo" and len(a) == 3:

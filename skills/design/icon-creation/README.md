@@ -3,12 +3,20 @@
 Turns a name, word, sketch, image or SVG into a matching icon family (thin, light, regular, bold, fill, duotone), and builds
 whole families of "base + badge" variants in one command, then checks them, draws the contact sheet and packs the zip.
 
+## New icon workflow
+
+1. A concept image is generated from the master prompt and you approve it.
+2. The approved image is converted to SVG (the regular weight).
+3. The other five weights are built from that SVG.
+
 ## Contents
 
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | The instructions: fast path, rules, combos, what fails |
 | `references/canon.md` | How each known subject is constructed; open-stroke fills; combo conventions; glyph table; dead ends |
+| `references/image-prompt.md` | Master prompt for the concept image |
+| `templates/img2svg.py` | Approved image -> centreline spec |
 | `library/*.json` | Tuned base specs: acorn, alien, baseball-helmet, bomb, barn, chart-donut, currency-inr, cookie, cross, keyhole |
 | `library/glyphs/` | 16 tested badge glyphs + `index.json` (aliases: reconnect -> refresh, secure -> lock ...) |
 | `examples/wifi/` | A complete combo: base generator, `combo.json` for 9 icons (benchmark: one command, about 15 s incl. checks) |
@@ -22,6 +30,7 @@ whole families of "base + badge" variants in one command, then checks them, draw
 
 ## Use
 
+    python3 templates/icons.py trace approved.png lantern work/
     python3 templates/icons.py combo examples/wifi/combo.json out/
     python3 templates/icons.py build library/bomb.json out/
     python3 templates/icons.py glyphs barn          # see every badge on a base

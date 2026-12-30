@@ -2,6 +2,7 @@
 
 1. geom round trips            2. raster knock == shapely-era fills in library/ (IoU >= 0.99)
 3. glyph library limits        4. a full combo build (examples/wifi) passes lint + bbox
+5. image -> spec -> six weights
 Run it after changing anything in templates/ or library/glyphs/.
 """
 import json, pathlib, subprocess, sys, tempfile
@@ -65,6 +66,20 @@ with tempfile.TemporaryDirectory() as t:
                         str(ROOT / "examples/wifi/combo.json"), t], capture_output=True, text=True)
     ok(r.returncode == 0 and " 0 errors" in r.stdout, "examples/wifi combo: 9 icons, lint + bbox clean")
     if r.returncode: print(r.stdout[-800:], r.stderr[-800:])
+
+# 5
+import cv2, img2svg
+with tempfile.TemporaryDirectory() as t:
+    im = np.full((1024, 1024), 255, np.uint8)
+    cv2.circle(im, (512, 560), 320, 0, 36, cv2.LINE_AA)
+    cv2.line(im, (512, 240), (600, 110), 0, 36, cv2.LINE_AA)
+    cv2.circle(im, (512, 560), 40, 0, -1, cv2.LINE_AA)
+    cv2.imwrite(f"{t}/a.png", im)
+    spec = img2svg.trace(f"{t}/a.png", "a", t)
+    ok("knock" in spec and len(spec.get("cutDots", [])) == 1, "img2svg: body and dot found")
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "templates/icons.py"), "build", f"{t}/a.json", f"{t}/out"],
+                       capture_output=True, text=True)
+    ok(r.returncode == 0 and " 0 errors" in r.stdout, "img2svg: traced spec builds six clean weights")
 
 print("\nALL PASS" if not fails else f"\n{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

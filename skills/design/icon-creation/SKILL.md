@@ -1,6 +1,6 @@
 ---
 name: icon-creation
-description: Create clean, soft, homogeneous SVG icon families in six weights (thin, light, regular, bold, fill, duotone) from a word, a sketch, an image or an existing SVG; builds whole families of "base + badge" variants (X-add, X-lock, X-search...) in one command, with checking, contact sheet and packaging included. Use for any request for an icon, glyph, pictogram, symbol or icon set, for restyling an SVG into weights, or for new icons that must match existing ones, even if "SVG" is never said.
+description: Create clean, soft, homogeneous SVG icon families in six weights (thin, light, regular, bold, fill, duotone) from a word, a sketch, an image or an existing SVG; builds whole families of "base + badge" variants (X-add, X-lock, X-search...) in one command, with checking, contact sheet and packaging included. New icons follow a gated workflow in which a concept image is generated from a fixed prompt, approved, converted to SVG, then used for the other weights. Use for any request for an icon, glyph, pictogram, symbol or icon set, for restyling an SVG into weights, or for new icons that must match existing ones, even if "SVG" is never said.
 ---
 
 # Icon Creation
@@ -8,19 +8,54 @@ description: Create clean, soft, homogeneous SVG icon families in six weights (t
 Everything needed is in this folder. **Do not write new tooling** (path helpers, rasterizers, contact sheets,
 bounding-box checkers, zip scripts): `templates/icons.py` already has them. Spend the effort on the drawing.
 
+## Workflow for a new icon (follow in order)
+
+A **new icon** is a subject with no spec in `library/` or `examples/` and no SVG from the person. It goes through three
+steps, so the person agrees on the drawing before any variant is built. Drawing straight to SVG skips that agreement.
+
+**Step 1: concept image, then stop.** Read `references/image-prompt.md`, put the subject into the master prompt and
+create the image with the image generation tool.
+- No image tool here: give the person the filled-in prompt in a code block, ask them to run it in their image generator
+  and upload the PNG/JPG. Do not substitute your own drawing and call it the concept image.
+- A sketch or photo from the person is a reference for this step (pass it to the generator if it takes one).
+- Check the result against section 8 of the prompt and regenerate obvious failures before showing it.
+- Show it and ask: "Approve this design, or what should change?" **End the turn.** Only a clear yes moves on; a change
+  request repeats step 1. Several new icons: show all the images together and collect approvals in one round.
+
+**Step 2: convert the approved image to SVG.** Save the approved file and run the converter; do not redraw by eye.
+
+    python3 templates/icons.py trace approved.png NAME work/     # -> work/NAME.json + work/NAME-trace.png
+    python3 templates/icons.py build work/NAME.json out/         # out/NAME.svg is the regular (normal) variant
+
+Open `NAME-trace.png` (red = traced centreline on the grey source) and compare `NAME.svg` with the approved image.
+If a line is missing, doubled or bent, fix the paths in `NAME.json` (or `--threshold 160` for faint art) and rebuild.
+The approved image decides shape and proportion; the grid rules below decide stroke, size and margins.
+
+**Step 3: variants from that SVG.** `NAME.svg` is the normal variant and `NAME.json` the single source for thin, light,
+bold, fill and duotone (`build` writes them all). Never generate a new image per weight. Check the fill and bold:
+- a ring or other real hole that came out solid: add its closed path to `knock.holes`, and cut it from `tint`;
+- a gap closed up in bold: add a `bold` override;
+- arrows and chevrons: follow *Weight rules* (real triangles).
+Base + badge families: run steps 1 and 2 for a new base only, then use `NAME.json` as the combo `base`.
+
+**Skip to the build** when: the subject is in `library/`/`examples/`, the person supplies an SVG, the icon is lettering,
+a badge glyph or an arrow built by `arrows.py`, or the person says to build without an image. The limits in *Logos,
+emblems, people and characters* apply before step 1.
+
 ## Fast path
 
 | The request is... | Do this |
 |---|---|
-| a single icon, name only | `library/{name}.json` exists? build it. Otherwise read `references/canon.md`, copy the nearest library construction, write one spec, build |
+| a single icon, name only | `library/{name}.json` exists? build it. Otherwise the three-step workflow above |
 | a list of icons that are all **one subject + a modifier** (wifi-lock, wifi-add, bell-off, folder-search ...) | **combo**: one base spec + `combo.json` (see *Combos*). One command builds every variant, checks them and draws the sheet |
 | an SVG / image / sketch to restyle | see *Starting from an SVG / image* |
-| several unrelated icons | one spec each, same commands |
+| several unrelated icons | workflow above: all images, one approval round, then one trace + build each |
 
-Budget: one design pass, build, **at most two** look-and-fix rounds. If the first sheet is clean, stop.
+Budget after approval: trace, build, **at most two** look-and-fix rounds. If the first sheet is clean, stop.
 
 ## Commands (all work under `python3 -I`, standard cwd = this folder)
 
+    python3 templates/icons.py trace  img.png NAME work/    approved image -> centreline spec + overlay
     python3 templates/icons.py build  spec.json out/        one icon, six weights, then checks
     python3 templates/icons.py combo  combo.json out/       base + badges family, then checks
     python3 templates/icons.py check  out/ [--png s.png]    lint + bbox (8..248) + contact sheet
@@ -54,7 +89,8 @@ Fix obvious typos in requested names silently and say so in one clause (`wifi-ex
 
 ## Vague names: decide, say it in one line, move on
 
-Do not ask unless a wrong guess is expensive. The usual readings:
+Do not ask about names unless a wrong guess is expensive (the image approval in step 1 is where the person corrects a
+reading). The usual readings:
 
 | Wording | Reading |
 |---|---|
@@ -169,7 +205,7 @@ a bomb fit at full size; solid boxes get the halo). `knock` blocks are transform
 ## Workflow
 
 1. **Read the input**, apply *Vague names*, pick the fast-path row.
-2. **Write the spec / combo.json** from `templates/spec.json`, `library/` or `examples/`.
+2. **Get the spec**: new icon = steps 1 and 2 above; known subject = from `library/` or `examples/`; combo = `combo.json`.
 3. **Build** with `icons.py` (the checks run themselves).
 4. **Look** at the sheet at 24 px and 96 px; `check.py zoom` the weakest two. Fix the spec, never the output files.
 5. **Pack** and deliver: zip + sheet, a one-line assumptions note, nothing else.
@@ -195,7 +231,11 @@ If the source carries a license notice, keep it in a `LICENSE`/`NOTICE` file bes
 
 ## Starting from an image
 
-A clue only. Identify the subject and its two or three defining features, draw it fresh on the grid. Do not auto-trace.
+- **Approved concept image (step 1):** trace it with `icons.py trace`, as in the workflow.
+- **The person's sketch or photo:** a clue only. Use it as the reference for step 1; do not trace it.
+- **Their own finished black-on-white line art** that they want as the icon: it already counts as approved, so start at step 2.
+
+The converter needs black outlines of even thickness on white. It is not for shading, colour or large solid areas.
 
 ## Logos, emblems, people and characters
 
@@ -245,6 +285,8 @@ file. `check lint` enforces this.
 ## Files
 
 - `templates/icons.py`: the one entry point (build, combo, check, glyphs, pack); `combo.py`, `geom.py`, `check.py`, `make.py`, `build_icons.py`, `knockout.py` and `make_glyphs.py` sit beside it
+- `templates/img2svg.py`: approved image -> centreline spec (`icons.py trace`)
+- `references/image-prompt.md`: the master prompt for step 1
 - `templates/arrows.py`: arrows and chevrons from 24-grid stroke artwork
 - `templates/spec.json`: starting spec for a new icon
 - `references/canon.md`: how each known subject is constructed, combo conventions, dead ends
