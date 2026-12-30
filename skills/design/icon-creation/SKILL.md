@@ -100,10 +100,15 @@ alternative ("`none` is the plain icon; say if you meant a no-signal state").
 - **Fill, closed body** = regular outer edge, solid, details cut out. Build it with `knock`: `plate` = centerline silhouette, `grow` 8.
   Never shrink it. Cut: interior dots `cutDots` (r 12); enclosed features `holes`; interior lines `cuts` (8 to 12 wide);
   protruding strokes (stem, fuse, handle) stay solid via `add`.
-- **Fill, nothing to fill** (signs, stroke figures, waves, fans, snowflakes, arrows, letters): a solid rounded square (16..240,
+- **Fill, nothing to fill** (signs, stroke figures, waves, fans, snowflakes, letters; **not** arrows or chevrons, see below): a solid rounded square (16..240,
   radius 52) with the icon cut out, so the background shows through. Glyph scaled to at most 0.72, cut 14 wide.
   **Never fill these by thickening strokes: fill must not read as a heavier bold.** Automatic when a spec has no `body`,
   `fill` or `knock.plate`; set `"fillStyle": "plate"` when it has a plate only for a small part (a head on a stick figure).
+- **Arrows and chevrons: real triangles in fill and duotone, never a plate.** Close every chevron / arrowhead
+  (apex plus two wing ends) into a triangle. Duotone: the closed outline, base edge included, with a 20% tint inside.
+  Fill: the same triangle solid. Stems stop at the triangle base. Stacked chevrons get a 3.5 (24-grid) centreline gap
+  so the triangles stay separate; a dot next to a base gets a shallower head. Thin to bold stay open strokes.
+  `python3 templates/arrows.py source.svg|selection.html out/` does all of it (spec fields `heads`, `headLines`).
 - **Duotone** = regular + 20% tint under the part that reads as the body. `tint` sets it.
 - **Heavier sources:** to match a set whose regular is heavier than 16, set `strokeScale` (24-grid stroke 2 = 1.3333);
   all weights scale with it. `"caps": "butt"` matches sets with flat ends and sharp joins.
@@ -240,6 +245,7 @@ file. `check lint` enforces this.
 ## Files
 
 - `templates/icons.py`: the one entry point (build, combo, check, glyphs, pack); `combo.py`, `geom.py`, `check.py`, `make.py`, `build_icons.py`, `knockout.py` and `make_glyphs.py` sit beside it
+- `templates/arrows.py`: arrows and chevrons from 24-grid stroke artwork
 - `templates/spec.json`: starting spec for a new icon
 - `references/canon.md`: how each known subject is constructed, combo conventions, dead ends
 - `library/`: tuned base specs; `library/glyphs/` holds the badge glyphs and `index.json` (aliases)

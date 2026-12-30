@@ -37,6 +37,12 @@ def groups(d):
 
 
 # ---------------------------------------------------------------- lint
+def grid_unit(svg):
+    """viewBox size relative to the 256 grid"""
+    m = re.search(r'viewBox="0 0 (\d+)', svg)
+    return int(m[1]) / 256 if m else 1
+
+
 def lint(d):
     errs = []
     for name, st in groups(d).items():
@@ -46,7 +52,8 @@ def lint(d):
     scales = {}
     for name, st in groups(d).items():
         w = re.search(r'stroke-width="([\d.]+)"', st[""].read_text()) if "" in st else None
-        scales[name] = float(w[1]) / 16 if w and float(w[1]) > 16 else 1
+        unit = grid_unit(st[""].read_text()) if "" in st else 1
+        scales[name] = float(w[1]) / (16 * unit) if w and float(w[1]) > 16 * unit + 0.05 else 1
     for p in svg_files(d):
         txt = p.read_text(encoding="utf-8")
         try:
@@ -71,7 +78,8 @@ def lint(d):
                     errs.append(f"{p.name}: opacity only belongs in duotone")
                 if tag != "text" and (a == "stroke-width" and style in STROKE or (a == "stroke-width" and style == "")):
                     scale = scales.get(re.sub(r"-(thin|light|bold|fill|duotone)$", "", p.stem), 1)
-                    if abs(float(v) - float(STROKE[style]) * scale) > 0.05:
+                    unit = grid_unit(txt)
+                    if abs(float(v) - float(STROKE[style]) * scale * unit) > 0.05 * unit:
                         errs.append(f"{p.name}: stroke-width {v}, expected {STROKE[style]}")
             if tag == "text":
                 if el.get("font-family") != "classy": errs.append(f"{p.name}: <text> must use font-family=\"classy\"")

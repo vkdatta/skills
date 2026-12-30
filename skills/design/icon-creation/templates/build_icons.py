@@ -29,6 +29,14 @@ def svg(inner, grid):
 def draw(spec, style):
     grid = spec.get("grid", 256)
     k = grid / 256
+    if style in ("fill", "duotone") and spec.get("heads"):      # arrows / chevrons: real triangles
+        heads = spec["heads"]
+        width = WEIGHTS["regular"][0] * spec.get("strokeScale", 1) * k
+        inner = (f'<path opacity="0.2" d="{heads}"/>' if style == "duotone"
+                 else f'<path fill-rule="evenodd" d="{heads}"/>')
+        inner += (f'<path fill="none" stroke="currentColor" stroke-width="{num(width)}" '
+                  f'stroke-linecap="round" stroke-linejoin="round" d="{heads}{spec.get("headLines", "")}"/>')
+        return svg(inner, grid)
     if style == "fill":
         dot = WEIGHTS["regular"][1]
         factor = spec.get("slim")

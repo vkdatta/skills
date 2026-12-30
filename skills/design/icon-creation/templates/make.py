@@ -40,6 +40,8 @@ def plate_fill(spec):
 
 def compute_fill(spec):
     """returns the spec with spec["fill"] computed from spec["knock"] (if present)"""
+    if spec.get("heads"):                  # arrows / chevrons carry their own triangles
+        return spec
     if is_open(spec):
         spec["fill"] = plate_fill(spec)
         for key in ("knock", "fillLines", "edge"):

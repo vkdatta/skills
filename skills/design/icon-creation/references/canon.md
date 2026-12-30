@@ -38,6 +38,11 @@ All coordinates are on the 256 grid, centerline, regular weight (stroke 16). Com
 Fill = rounded square with the glyph cut out (`"fillStyle": "plate"`, see SKILL.md *Weight rules*). No thickened bands.
 Spacing: concentric arcs 48 apart; duotone tints the wedge they span.
 
+## Arrows and chevrons
+
+Fill and duotone show a real triangle at every chevron / arrowhead, not a rounded-square plate and not a tint behind an
+open V. Duotone closes the base edge; fill is solid; a stem meets the middle of the base. Build with `templates/arrows.py`.
+
 ## Combo conventions
 
 - Badge corner: bottom-right by default. In the outline weights a sign glyph is drawn ringless (a ring + glyph collides at this
